@@ -23,6 +23,8 @@ FreezeCoconut é um overlay externo para Counter-Strike 2, desenvolvido em C# co
 - <img src="https://api.iconify.design/lucide/users.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Entidades:** lê até 64 jogadores, resolve controller→pawn, filtra por time
 - <img src="https://api.iconify.design/lucide/refresh-cw.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Offsets:** atualizados automaticamente de fontes no GitHub a cada sessão
 
+<img width="1600" height="899" alt="image" src="https://github.com/user-attachments/assets/fc709377-b5e9-4b8d-9bb2-ab4a70839592" />
+
 <br>
 
 ## <img src="https://api.iconify.design/lucide/layers.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Arquitetura
@@ -46,6 +48,8 @@ FreezeCoconut é um overlay externo para Counter-Strike 2, desenvolvido em C# co
 - <img src="https://api.iconify.design/lucide/activity.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Async offsets:** atualização de offsets em background sem travar a UI
 - <img src="https://api.iconify.design/lucide/keyboard.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Hotkeys:** F5 para toggle overlay, F6 para configurações rápidas
 - <img src="https://api.iconify.design/lucide/monitor.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Overlay neon:** UI redesenhada com estética neon/dark
+
+<img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/75033ddf-84ea-4790-b39f-dff6fd4645ab" />
 
 <br>
 
