@@ -24,8 +24,16 @@ public static class Settings
         }
     }
 
-    // Marcador some abaixo desta distância (em metros)
-    public static float MarkerHideDistanceM = 8f;
+    // Distâncias (em metros)
+    // Marcador some abaixo desta distância
+    public static int MarkerHideDistanceM   = 8;
+    public static readonly int MarkerDistMin = 0;
+    public static readonly int MarkerDistMax = 50;
+
+    // Skeleton some acima desta distância
+    public static int SkeletonMaxDistanceM  = 30;
+    public static readonly int SkeletonDistMin = 5;
+    public static readonly int SkeletonDistMax = 100;
 
     // Marcador
     public static MarkerType Marker = MarkerType.Circle;

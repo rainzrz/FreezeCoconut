@@ -59,7 +59,8 @@ public sealed class ControlPanel : Form
     private PictureBox _prevEnemy, _prevAlly, _prevSkeleton;
     private Label _lblMarkerName;
     private Label _lblSizeVal, _lblOpacityVal;
-    private TrackBar _trackSize, _trackOpacity;
+    private Label _lblMarkerDistVal, _lblSkeletonDistVal;
+    private TrackBar _trackSize, _trackOpacity, _trackMarkerDist, _trackSkeletonDist;
     private System.Windows.Forms.Timer _timer;
 
     // ── Collapsible cards ──
@@ -288,6 +289,15 @@ public sealed class ControlPanel : Form
         AddColorRowInCard(infoCard, "Cor Skeleton", ref cardInner,
             () => Settings.SkeletonColorIndex, v => Settings.SkeletonColorIndex = v,
             out _prevSkeleton, out _lblSkeletonColorName);
+
+        _trackMarkerDist = AddSliderRowInCard(infoCard, "Marcador: dist. min", ref cardInner,
+            Settings.MarkerDistMin, Settings.MarkerDistMax, Settings.MarkerHideDistanceM,
+            v => { Settings.MarkerHideDistanceM = v; }, v => $"{v}m", out _lblMarkerDistVal);
+
+        _trackSkeletonDist = AddSliderRowInCard(infoCard, "Skeleton: dist. max", ref cardInner,
+            Settings.SkeletonDistMin, Settings.SkeletonDistMax, Settings.SkeletonMaxDistanceM,
+            v => { Settings.SkeletonMaxDistanceM = v; }, v => $"{v}m", out _lblSkeletonDistVal);
+
         EndSectionCard(infoCard, ref y, cardInner);
 
         // ══════════════════════════════════════════
@@ -864,6 +874,14 @@ public sealed class ControlPanel : Form
         int opVal = (int)(Settings.Opacity * 100);
         if (_trackOpacity.Value != opVal)
             _trackOpacity.Value = opVal;
+
+        _lblMarkerDistVal.Text = $"{Settings.MarkerHideDistanceM}m";
+        if (_trackMarkerDist.Value != Settings.MarkerHideDistanceM)
+            _trackMarkerDist.Value = Math.Clamp(Settings.MarkerHideDistanceM, Settings.MarkerDistMin, Settings.MarkerDistMax);
+
+        _lblSkeletonDistVal.Text = $"{Settings.SkeletonMaxDistanceM}m";
+        if (_trackSkeletonDist.Value != Settings.SkeletonMaxDistanceM)
+            _trackSkeletonDist.Value = Math.Clamp(Settings.SkeletonMaxDistanceM, Settings.SkeletonDistMin, Settings.SkeletonDistMax);
 
         lock (_logLock)
         {
