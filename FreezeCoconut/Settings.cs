@@ -25,16 +25,12 @@ public static class Settings
         }
     }
 
-    // Distâncias (em metros)
-    // Marcador some abaixo desta distância
-    public static int MarkerHideDistanceM   = 8;
-    public static readonly int MarkerDistMin = 0;
-    public static readonly int MarkerDistMax = 50;
-
-    // Skeleton some acima desta distância
-    public static int SkeletonMaxDistanceM  = 30;
-    public static readonly int SkeletonDistMin = 5;
-    public static readonly int SkeletonDistMax = 100;
+    // Range de visibilidade compartilhado (marcador + skeleton)
+    // Aparecem apenas quando dist >= VisDistMinM && dist <= VisDistMaxM
+    public static int VisDistMinM = 5;
+    public static int VisDistMaxM = 40;
+    public static readonly int VisDistAbsMin = 0;
+    public static readonly int VisDistAbsMax = 150;
 
     // Marcador
     public static MarkerType Marker = MarkerType.Circle;

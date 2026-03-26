@@ -59,8 +59,8 @@ public sealed class ControlPanel : Form
     private PictureBox _prevEnemy, _prevAlly, _prevSkeleton;
     private Label _lblMarkerName;
     private Label _lblSizeVal, _lblOpacityVal;
-    private Label _lblMarkerDistVal, _lblSkeletonDistVal;
-    private TrackBar _trackSize, _trackOpacity, _trackMarkerDist, _trackSkeletonDist;
+    private Label _lblVisDistMinVal, _lblVisDistMaxVal;
+    private TrackBar _trackSize, _trackOpacity, _trackVisDistMin, _trackVisDistMax;
     private System.Windows.Forms.Timer _timer;
 
     // ── Collapsible cards ──
@@ -291,13 +291,15 @@ public sealed class ControlPanel : Form
             () => Settings.SkeletonColorIndex, v => Settings.SkeletonColorIndex = v,
             out _prevSkeleton, out _lblSkeletonColorName);
 
-        _trackMarkerDist = AddSliderRowInCard(infoCard, "Marcador: dist. min", ref cardInner,
-            Settings.MarkerDistMin, Settings.MarkerDistMax, Settings.MarkerHideDistanceM,
-            v => { Settings.MarkerHideDistanceM = v; }, v => $"{v}m", out _lblMarkerDistVal);
+        _trackVisDistMin = AddSliderRowInCard(infoCard, "Visibilidade: dist. min", ref cardInner,
+            Settings.VisDistAbsMin, Settings.VisDistAbsMax, Settings.VisDistMinM,
+            v => { Settings.VisDistMinM = v; if (Settings.VisDistMinM >= Settings.VisDistMaxM) Settings.VisDistMaxM = Settings.VisDistMinM + 1; },
+            v => $"{v}m", out _lblVisDistMinVal);
 
-        _trackSkeletonDist = AddSliderRowInCard(infoCard, "Skeleton: dist. max", ref cardInner,
-            Settings.SkeletonDistMin, Settings.SkeletonDistMax, Settings.SkeletonMaxDistanceM,
-            v => { Settings.SkeletonMaxDistanceM = v; }, v => $"{v}m", out _lblSkeletonDistVal);
+        _trackVisDistMax = AddSliderRowInCard(infoCard, "Visibilidade: dist. max", ref cardInner,
+            Settings.VisDistAbsMin, Settings.VisDistAbsMax, Settings.VisDistMaxM,
+            v => { Settings.VisDistMaxM = v; if (Settings.VisDistMaxM <= Settings.VisDistMinM) Settings.VisDistMinM = Settings.VisDistMaxM - 1; },
+            v => $"{v}m", out _lblVisDistMaxVal);
 
         EndSectionCard(infoCard, ref y, cardInner);
 
@@ -877,13 +879,13 @@ public sealed class ControlPanel : Form
         if (_trackOpacity.Value != opVal)
             _trackOpacity.Value = opVal;
 
-        _lblMarkerDistVal.Text = $"{Settings.MarkerHideDistanceM}m";
-        if (_trackMarkerDist.Value != Settings.MarkerHideDistanceM)
-            _trackMarkerDist.Value = Math.Clamp(Settings.MarkerHideDistanceM, Settings.MarkerDistMin, Settings.MarkerDistMax);
+        _lblVisDistMinVal.Text = $"{Settings.VisDistMinM}m";
+        if (_trackVisDistMin.Value != Settings.VisDistMinM)
+            _trackVisDistMin.Value = Math.Clamp(Settings.VisDistMinM, Settings.VisDistAbsMin, Settings.VisDistAbsMax);
 
-        _lblSkeletonDistVal.Text = $"{Settings.SkeletonMaxDistanceM}m";
-        if (_trackSkeletonDist.Value != Settings.SkeletonMaxDistanceM)
-            _trackSkeletonDist.Value = Math.Clamp(Settings.SkeletonMaxDistanceM, Settings.SkeletonDistMin, Settings.SkeletonDistMax);
+        _lblVisDistMaxVal.Text = $"{Settings.VisDistMaxM}m";
+        if (_trackVisDistMax.Value != Settings.VisDistMaxM)
+            _trackVisDistMax.Value = Math.Clamp(Settings.VisDistMaxM, Settings.VisDistAbsMin, Settings.VisDistAbsMax);
 
         lock (_logLock)
         {

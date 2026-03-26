@@ -182,18 +182,19 @@ internal static class Program
                         float dz = p.Origin.Z - localPos.Z;
                         float dist = MathF.Sqrt(dx * dx + dy * dy + dz * dz) / 39.37f;
 
-                        // Marcador aparece apenas se habilitado e além da distância mínima
-                        if (Settings.ShowMarker && dist >= Settings.MarkerHideDistanceM)
-                        {
-                            OverlayRenderer.DrawPlayer(
-                                overlay, p.HeadPos, viewMatrix,
-                                color, Settings.DotRadius, Settings.Marker,
-                                p.Name, p.Health, dist);
-                        }
+                        bool inRange = dist >= Settings.VisDistMinM && dist <= Settings.VisDistMaxM;
 
-                        // Skeleton — só para outros jogadores, dentro da distância máxima configurada
-                        if (Settings.ShowSkeleton && !IsLocalPlayer(p, localPos) && dist <= Settings.SkeletonMaxDistanceM)
-                            OverlayRenderer.DrawSkeleton(overlay, p.Bones, viewMatrix, Settings.SkeletonColor);
+                        if (inRange)
+                        {
+                            if (Settings.ShowMarker)
+                                OverlayRenderer.DrawPlayer(
+                                    overlay, p.HeadPos, viewMatrix,
+                                    color, Settings.DotRadius, Settings.Marker,
+                                    p.Name, p.Health, dist);
+
+                            if (Settings.ShowSkeleton && !IsLocalPlayer(p, localPos))
+                                OverlayRenderer.DrawSkeleton(overlay, p.Bones, viewMatrix, Settings.SkeletonColor);
+                        }
                     }
 
                 }
