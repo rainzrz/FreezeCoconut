@@ -291,14 +291,14 @@ public sealed class ControlPanel : Form
             () => Settings.SkeletonColorIndex, v => Settings.SkeletonColorIndex = v,
             out _prevSkeleton, out _lblSkeletonColorName);
 
-        _trackVisDistMin = AddSliderRowInCard(infoCard, "Visibilidade: dist. min", ref cardInner,
+        _trackVisDistMin = AddSliderRowInCard(infoCard, "Aparecer acima de (dist. min)", ref cardInner,
             Settings.VisDistAbsMin, Settings.VisDistAbsMax, Settings.VisDistMinM,
-            v => { Settings.VisDistMinM = v; if (Settings.VisDistMinM >= Settings.VisDistMaxM) Settings.VisDistMaxM = Settings.VisDistMinM + 1; },
+            v => { Settings.VisDistMinM = Math.Max(0, v); if (Settings.VisDistMinM >= Settings.VisDistMaxM) Settings.VisDistMaxM = Settings.VisDistMinM + 1; },
             v => $"{v}m", out _lblVisDistMinVal);
 
-        _trackVisDistMax = AddSliderRowInCard(infoCard, "Visibilidade: dist. max", ref cardInner,
+        _trackVisDistMax = AddSliderRowInCard(infoCard, "Sumir acima de (dist. max)", ref cardInner,
             Settings.VisDistAbsMin, Settings.VisDistAbsMax, Settings.VisDistMaxM,
-            v => { Settings.VisDistMaxM = v; if (Settings.VisDistMaxM <= Settings.VisDistMinM) Settings.VisDistMinM = Settings.VisDistMaxM - 1; },
+            v => { Settings.VisDistMaxM = Math.Max(1, v); if (Settings.VisDistMaxM <= Settings.VisDistMinM) Settings.VisDistMinM = Math.Max(0, Settings.VisDistMaxM - 1); },
             v => $"{v}m", out _lblVisDistMaxVal);
 
         EndSectionCard(infoCard, ref y, cardInner);
