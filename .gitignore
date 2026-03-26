@@ -1,0 +1,5 @@
+bin/
+obj/
+offsets_cache/
+*.user
+.vs/
