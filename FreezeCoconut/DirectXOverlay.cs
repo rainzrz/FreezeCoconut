@@ -31,10 +31,11 @@ public sealed class DirectXOverlay : Form
     private const int WM_NCHITTEST      = 0x0084;
     private const int HTTRANSPARENT    = -1;
     private const int WM_HOTKEY        = 0x0312;
-    private const int HOTKEY_CLOSE      = 1;  // END  → fechar
-    private const int HOTKEY_TOGGLE     = 2;  // INS  → mostrar/ocultar pontos
+    private const int HOTKEY_CLOSE      = 1;  // F6  → fechar
+    private const int HOTKEY_TOGGLE     = 2;  // F5  → mostrar/ocultar overlay
     private const int VK_END            = 0x23;
-    private const int VK_INSERT         = 0x2D;
+    private const int VK_F5             = 0x74;
+    private const int VK_F6             = 0x75;
 
     [DllImport("user32.dll", SetLastError = true)]
     private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
@@ -44,6 +45,10 @@ public sealed class DirectXOverlay : Form
     private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
     [DllImport("user32.dll")]
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
+    [DllImport("user32.dll")]
+    private static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint crKey, byte bAlpha, uint dwFlags);
+    private const uint LWA_ALPHA    = 0x2;
+    private const uint LWA_COLORKEY = 0x1;
 
     // -------------------------------------------------------------------------
     // Direct2D / DirectWrite objects
@@ -111,11 +116,15 @@ public sealed class DirectXOverlay : Form
         SetWindowLong(Handle, GWL_EXSTYLE,
             style | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_TOPMOST);
 
+        // Garante que a janela layered seja visível sem precisar de foco
+        // ColorKey = preto (0x000000) → transparente; sem alpha global
+        SetLayeredWindowAttributes(Handle, 0x000000, 255, LWA_COLORKEY);
+
         InitDirect2D();
 
         // Hotkeys globais — funcionam mesmo com a janela click-through
-        RegisterHotKey(Handle, HOTKEY_CLOSE,  0, VK_END);
-        RegisterHotKey(Handle, HOTKEY_TOGGLE, 0, VK_INSERT);
+        RegisterHotKey(Handle, HOTKEY_CLOSE,  0, VK_F6);
+        RegisterHotKey(Handle, HOTKEY_TOGGLE, 0, VK_F5);
     }
 
     private void InitDirect2D()
@@ -209,8 +218,7 @@ public sealed class DirectXOverlay : Form
 
     private void DrawHud()
     {
-        string status = PointsVisible ? "ON " : "OFF";
-        string text   = $"[END] Fechar  |  [INS] Pontos: {status}";
+        string text   = $"[F6] Fechar  |  [F5] Toggle overlay";
         var rect = new RawRectangleF(8f, 8f, 500f, 28f);
         _renderTarget.DrawText(text, _hudFormat, rect, _hudBrush);
     }
@@ -236,6 +244,10 @@ public sealed class DirectXOverlay : Form
                     return;
                 case HOTKEY_TOGGLE:
                     PointsVisible = !PointsVisible;
+                    if (InvokeRequired)
+                        Invoke(() => Visible = PointsVisible);
+                    else
+                        Visible = PointsVisible;
                     return;
             }
         }

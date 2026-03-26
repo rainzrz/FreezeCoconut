@@ -12,36 +12,38 @@ public sealed class ControlPanel : Form
     private const int WM_NCLBUTTONDOWN = 0xA1;
     private const int HTCAPTION = 2;
 
-    // ── Tema ──
-    private static readonly Color BgMain      = Color.FromArgb(15, 15, 22);
-    private static readonly Color BgCard      = Color.FromArgb(22, 22, 32);
-    private static readonly Color BgRow       = Color.FromArgb(26, 26, 38);
-    private static readonly Color BgRowHover  = Color.FromArgb(34, 34, 50);
-    private static readonly Color Accent      = Color.FromArgb(90, 130, 255);
-    private static readonly Color AccentGlow  = Color.FromArgb(40, 90, 130, 255);
-    private static readonly Color AccentDim   = Color.FromArgb(55, 75, 140);
-    private static readonly Color TextWhite   = Color.FromArgb(240, 242, 250);
-    private static readonly Color TextGray    = Color.FromArgb(120, 125, 150);
-    private static readonly Color TextDark    = Color.FromArgb(70, 72, 90);
-    private static readonly Color Border      = Color.FromArgb(35, 35, 50);
-    private static readonly Color GreenOn     = Color.FromArgb(50, 215, 120);
-    private static readonly Color RedOff      = Color.FromArgb(100, 60, 70);
-    private static readonly Color TrackBg     = Color.FromArgb(35, 35, 50);
+    // ── Paleta neon/futurista ──
+    private static readonly Color BgMain       = Color.FromArgb(8,  10,  18);
+    private static readonly Color BgCard       = Color.FromArgb(12, 15,  26);
+    private static readonly Color BgCardBorder = Color.FromArgb(0,  180, 255);
+    private static readonly Color BgRow        = Color.FromArgb(16, 20,  34);
+    private static readonly Color BgRowHover   = Color.FromArgb(20, 30,  55);
+    private static readonly Color NeonBlue     = Color.FromArgb(0,  200, 255);
+    private static readonly Color NeonPurple   = Color.FromArgb(110, 60, 255);
+    private static readonly Color NeonGreen    = Color.FromArgb(0,  255, 160);
+    private static readonly Color NeonRed      = Color.FromArgb(255, 60,  80);
+    private static readonly Color Accent       = Color.FromArgb(0,  180, 255);
+    private static readonly Color AccentDim    = Color.FromArgb(30,  80, 120);
+    private static readonly Color TextWhite    = Color.FromArgb(220, 235, 255);
+    private static readonly Color TextGray     = Color.FromArgb(90,  110, 150);
+    private static readonly Color TextDark     = Color.FromArgb(45,  55,  80);
+    private static readonly Color Border       = Color.FromArgb(25,  35,  60);
+    private static readonly Color SepColor     = Color.FromArgb(0,   80, 120);
 
     private static readonly Color[] PreviewColors =
     {
-        Color.FromArgb(255, 70, 70),
-        Color.FromArgb(70, 255, 100),
-        Color.FromArgb(0, 230, 255),
+        Color.FromArgb(255, 60,  80),
+        Color.FromArgb(0,   255, 160),
+        Color.FromArgb(0,   200, 255),
         Color.FromArgb(255, 230, 50),
-        Color.FromArgb(255, 140, 30),
-        Color.FromArgb(255, 70, 190),
-        Color.FromArgb(240, 240, 255),
-        Color.FromArgb(140, 70, 255),
+        Color.FromArgb(255, 130, 30),
+        Color.FromArgb(255, 60,  200),
+        Color.FromArgb(220, 235, 255),
+        Color.FromArgb(140, 70,  255),
     };
 
-    private const int W = 340;
-    private const int RADIUS = 16;
+    private const int W      = 480;
+    private const int RADIUS = 18;
 
     // ── Log ──
     private readonly System.Collections.Generic.List<string> _logs = new();
@@ -67,11 +69,16 @@ public sealed class ControlPanel : Form
         public Label Arrow;
         public int ExpandedHeight;
         public bool Collapsed;
-        public const int HEADER_H = 32;
+        public const int HEADER_H = 36;
     }
     private readonly System.Collections.Generic.List<SectionInfo> _sections = new();
     private Panel _titleBar;
     private Label _footer;
+
+    // ── Animação glow header ──
+    private System.Windows.Forms.Timer _glowTimer;
+    private float _glowPhase = 0f;
+    private Panel _headerGlowLine;
 
     public ControlPanel()
     {
@@ -79,7 +86,6 @@ public sealed class ControlPanel : Form
         SetupForm();
         BuildUI();
 
-        // Inicia com todos os cards minimizados
         foreach (var sec in _sections)
             ToggleSection(sec);
 
@@ -88,6 +94,16 @@ public sealed class ControlPanel : Form
         _timer = new System.Windows.Forms.Timer { Interval = 150 };
         _timer.Tick += (_, _) => RefreshValues();
         _timer.Start();
+
+        // Animação glow na linha do header
+        _glowTimer = new System.Windows.Forms.Timer { Interval = 40 };
+        _glowTimer.Tick += (_, _) =>
+        {
+            _glowPhase += 0.07f;
+            if (_glowPhase > MathF.PI * 2) _glowPhase -= MathF.PI * 2;
+            _headerGlowLine?.Invalidate();
+        };
+        _glowTimer.Start();
     }
 
     public void AddLog(string msg)
@@ -101,7 +117,7 @@ public sealed class ControlPanel : Form
 
     private void SetupForm()
     {
-        Text            = "Freeze Coconut";
+        Text            = "FreezeCoconut";
         FormBorderStyle = FormBorderStyle.None;
         StartPosition   = FormStartPosition.CenterScreen;
         Size            = new Size(W, 600);
@@ -113,7 +129,6 @@ public sealed class ControlPanel : Form
         Opacity         = 0.97;
         Padding         = new Padding(1);
 
-        // Cantos arredondados
         Region = MakeRoundRegion(W, 600, RADIUS);
         Resize += (_, _) => Region = MakeRoundRegion(Width, Height, RADIUS);
 
@@ -139,54 +154,142 @@ public sealed class ControlPanel : Form
         int y = 0;
 
         // ── Title bar ──
-        var titleBar = Card(0, y, W, 56);
+        var titleBar = new Panel
+        {
+            Location  = new Point(0, 0),
+            Size      = new Size(W, 68),
+            BackColor = BgMain
+        };
         titleBar.Paint += (_, e) =>
         {
-            using var pen = new Pen(Accent, 2f);
-            e.Graphics.DrawLine(pen, RADIUS, 1, W - RADIUS, 1);
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // Gradiente de fundo no header
+            using var bgBrush = new LinearGradientBrush(
+                new Rectangle(0, 0, W, 68),
+                Color.FromArgb(20, 0, 60, 100),
+                Color.FromArgb(0, BgMain),
+                LinearGradientMode.Vertical);
+            g.FillRectangle(bgBrush, 0, 0, W, 68);
+
+            // Borda neon superior arredondada
+            using var glowPen = new Pen(Color.FromArgb(180, 0, 180, 255), 1.5f);
+            g.DrawLine(glowPen, RADIUS, 0, W - RADIUS, 0);
+            using var glowPen2 = new Pen(Color.FromArgb(60, 0, 120, 200), 4f);
+            g.DrawLine(glowPen2, RADIUS, 0, W - RADIUS, 0);
         };
         EnableDrag(titleBar);
 
-        var icon = Lbl("◆", 16, 14, 20, 24, Accent, 14f, FontStyle.Bold);
+        // Ícone ◆ neon
+        var icon = new Label
+        {
+            Text      = "◈",
+            Location  = new Point(16, 16),
+            Size      = new Size(28, 28),
+            ForeColor = NeonBlue,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 15f, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter
+        };
+        icon.Paint += (_, e) =>
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            // Glow atrás do ícone
+            using var glowBrush = new SolidBrush(Color.FromArgb(40, 0, 180, 255));
+            e.Graphics.FillEllipse(glowBrush, -4, -4, 36, 36);
+        };
         EnableDrag(icon);
-        var title = Lbl("FREEZE COCONUT", 38, 10, 220, 22, TextWhite, 13f, FontStyle.Bold);
+
+        var title = new Label
+        {
+            Text      = "FREEZE COCONUT",
+            Location  = new Point(50, 14),
+            Size      = new Size(220, 22),
+            ForeColor = TextWhite,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 11f, FontStyle.Bold),
+        };
+        title.Paint += (_, e) =>
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            // Glow no texto
+            using var glowBrush = new SolidBrush(Color.FromArgb(15, 0, 200, 255));
+            for (int i = 1; i <= 3; i++)
+                e.Graphics.FillRectangle(glowBrush, -i, -i, title.Width + i * 2, title.Height + i * 2);
+            TextRenderer.DrawText(e.Graphics, title.Text, title.Font, new Point(0, 0), TextWhite);
+        };
         EnableDrag(title);
-        var sub = Lbl("CS2 Overlay", 38, 32, 200, 16, TextGray, 8.5f);
+
+        var sub = new Label
+        {
+            Text      = "CS2  OVERLAY  //  v1.0",
+            Location  = new Point(50, 36),
+            Size      = new Size(200, 16),
+            ForeColor = Color.FromArgb(0, 140, 200),
+            BackColor = Color.Transparent,
+            Font      = new Font("Consolas", 7.5f, FontStyle.Regular),
+        };
         EnableDrag(sub);
 
-        var btnMin = HoverLabel("─", W - 62, 12, 24, 24, TextGray, BgRowHover);
+        var btnMin = HoverLabel("─", W - 64, 14, 26, 26, TextGray, Color.FromArgb(30, 30, 60));
         btnMin.Click += (_, _) => WindowState = FormWindowState.Minimized;
-        var btnClose = HoverLabel("✕", W - 34, 12, 24, 24, TextGray, Color.FromArgb(180, 50, 50));
+        var btnClose = HoverLabel("✕", W - 34, 14, 26, 26, TextGray, Color.FromArgb(150, 30, 40));
         btnClose.Click += (_, _) => Close();
 
         titleBar.Controls.AddRange(new Control[] { icon, title, sub, btnMin, btnClose });
         Controls.Add(titleBar);
         _titleBar = titleBar;
-        y += 56;
+        y += 68;
+
+        // Linha glow animada sob o header
+        _headerGlowLine = new Panel
+        {
+            Location  = new Point(0, y),
+            Size      = new Size(W, 3),
+            BackColor = Color.Transparent
+        };
+        _headerGlowLine.Paint += (_, e) =>
+        {
+            float pulse = (MathF.Sin(_glowPhase) + 1f) / 2f; // 0..1
+            int alpha = (int)(80 + pulse * 120);
+            using var brush = new LinearGradientBrush(
+                new Rectangle(0, 0, W, 3),
+                Color.FromArgb(0, NeonBlue),
+                Color.FromArgb(0, NeonBlue),
+                LinearGradientMode.Horizontal);
+            var blend = new ColorBlend(5);
+            blend.Colors    = new[] { Color.FromArgb(0, NeonBlue), Color.FromArgb(alpha / 3, NeonBlue), Color.FromArgb(alpha, NeonBlue), Color.FromArgb(alpha / 3, NeonBlue), Color.FromArgb(0, NeonBlue) };
+            blend.Positions = new[] { 0f, 0.2f, 0.5f, 0.8f, 1f };
+            brush.InterpolationColors = blend;
+            e.Graphics.FillRectangle(brush, 0, 0, W, 3);
+        };
+        Controls.Add(_headerGlowLine);
+        y += 5;
 
         // ══════════════════════════════════════════
         // Card: VISIBILIDADE
         // ══════════════════════════════════════════
         int cardInner;
-        var visCard = BeginSectionCard("VISIBILIDADE", ref y, out cardInner);
+        var visCard = BeginSectionCard("VISIBILIDADE", "👁", ref y, out cardInner);
         (_togOverlay, _lblOverlayVal) = AddToggleRowInCard(visCard, "Overlay", ref cardInner, () => Settings.ShowOverlay, v => Settings.ShowOverlay = v);
         (_togEnemies, _lblEnemiesVal) = AddToggleRowInCard(visCard, "Inimigos", ref cardInner, () => Settings.ShowEnemies, v => Settings.ShowEnemies = v);
-        (_togAllies, _lblAlliesVal)   = AddToggleRowInCard(visCard, "Aliados", ref cardInner, () => Settings.ShowAllies, v => Settings.ShowAllies = v);
+        (_togAllies,  _lblAlliesVal)  = AddToggleRowInCard(visCard, "Aliados",  ref cardInner, () => Settings.ShowAllies,  v => Settings.ShowAllies  = v);
         EndSectionCard(visCard, ref y, cardInner);
 
         // ══════════════════════════════════════════
         // Card: INFORMACOES
         // ══════════════════════════════════════════
-        var infoCard = BeginSectionCard("INFORMACOES", ref y, out cardInner);
-        (_togHpBar, _lblHpBarVal) = AddToggleRowInCard(infoCard, "Barra de HP", ref cardInner, () => Settings.ShowHpBar, v => Settings.ShowHpBar = v);
-        (_togName, _lblNameVal)   = AddToggleRowInCard(infoCard, "Nome", ref cardInner, () => Settings.ShowName, v => Settings.ShowName = v);
-        (_togDist, _lblDistVal)   = AddToggleRowInCard(infoCard, "Distancia", ref cardInner, () => Settings.ShowDistance, v => Settings.ShowDistance = v);
+        var infoCard = BeginSectionCard("INFORMACOES", "◉", ref y, out cardInner);
+        (_togHpBar, _lblHpBarVal) = AddToggleRowInCard(infoCard, "Barra de HP", ref cardInner, () => Settings.ShowHpBar,    v => Settings.ShowHpBar    = v);
+        (_togName,  _lblNameVal)  = AddToggleRowInCard(infoCard, "Nome",        ref cardInner, () => Settings.ShowName,     v => Settings.ShowName     = v);
+        (_togDist,  _lblDistVal)  = AddToggleRowInCard(infoCard, "Distancia",   ref cardInner, () => Settings.ShowDistance, v => Settings.ShowDistance = v);
         EndSectionCard(infoCard, ref y, cardInner);
 
         // ══════════════════════════════════════════
         // Card: APARENCIA
         // ══════════════════════════════════════════
-        var appCard = BeginSectionCard("APARENCIA", ref y, out cardInner);
+        var appCard = BeginSectionCard("APARENCIA", "◈", ref y, out cardInner);
 
         AddColorRowInCard(appCard, "Cor Inimigo", ref cardInner,
             () => Settings.EnemyColorIndex, v => Settings.EnemyColorIndex = v,
@@ -195,18 +298,15 @@ public sealed class ControlPanel : Form
             () => Settings.AllyColorIndex, v => Settings.AllyColorIndex = v,
             out _prevAlly, out _lblAllyColorName);
 
-        // Marcador
         AddSelectorRowInCard(appCard, "Marcador", ref cardInner,
             () => (int)Settings.Marker, v => Settings.Marker = (MarkerType)v,
             Settings.MarkerNames.Length, i => Settings.MarkerNames[i],
             out _lblMarkerName);
 
-        // Tamanho
         _trackSize = AddSliderRowInCard(appCard, "Tamanho", ref cardInner,
             (int)Settings.DotRadiusMin, (int)Settings.DotRadiusMax, (int)Settings.DotRadius,
             v => { Settings.DotRadius = v; }, v => $"{v}px", out _lblSizeVal);
 
-        // Opacidade
         _trackOpacity = AddSliderRowInCard(appCard, "Opacidade", ref cardInner,
             20, 100, (int)(Settings.Opacity * 100),
             v => { Settings.Opacity = v / 100f; }, v => $"{v}%", out _lblOpacityVal);
@@ -216,129 +316,208 @@ public sealed class ControlPanel : Form
         // ══════════════════════════════════════════
         // Card: LOG
         // ══════════════════════════════════════════
-        var logSec = BeginSectionCard("LOG", ref y, out cardInner);
+        var logSec = BeginSectionCard("LOG", "≡", ref y, out cardInner);
         _logLabel = new Label
         {
-            Location = new Point(12, cardInner), Size = new Size(W - 24 - 28, 68),
-            ForeColor = TextDark, BackColor = Color.Transparent,
-            Font = new Font("Cascadia Mono", 7.5f, FontStyle.Regular, GraphicsUnit.Point),
-            AutoSize = false, TextAlign = ContentAlignment.BottomLeft
+            Location  = new Point(12, cardInner),
+            Size      = new Size(W - 24 - 28, 68),
+            ForeColor = Color.FromArgb(0, 160, 200),
+            BackColor = Color.Transparent,
+            Font      = new Font("Consolas", 7.5f, FontStyle.Regular, GraphicsUnit.Point),
+            AutoSize  = false,
+            TextAlign = ContentAlignment.BottomLeft
         };
         logSec.Controls.Add(_logLabel);
         cardInner += 72;
 
-        // Botao copiar logs
         var btnCopy = new Label
         {
-            Text = "Copiar Logs", Location = new Point(CARD_PAD, cardInner),
-            Size = new Size(CARD_W - CARD_PAD * 2, 26),
-            ForeColor = TextGray, BackColor = BgRow,
-            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
-            TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand
+            Text      = "[ COPIAR LOGS ]",
+            Location  = new Point(CARD_PAD, cardInner),
+            Size      = new Size(CARD_W - CARD_PAD * 2, 28),
+            ForeColor = Color.FromArgb(0, 140, 180),
+            BackColor = Color.FromArgb(8, 0, 30, 50),
+            Font      = new Font("Consolas", 8.5f, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Cursor    = Cursors.Hand
         };
         btnCopy.Paint += (_, e) =>
         {
-            using var pen = new Pen(Border);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using var pen = new Pen(Color.FromArgb(50, 0, 140, 180), 1f);
             e.Graphics.DrawPath(pen, RoundRect(0, 0, btnCopy.Width - 1, btnCopy.Height - 1, 6));
         };
-        btnCopy.MouseEnter += (_, _) => { btnCopy.BackColor = Accent; btnCopy.ForeColor = Color.White; };
-        btnCopy.MouseLeave += (_, _) => { btnCopy.BackColor = BgRow; btnCopy.ForeColor = TextGray; };
+        btnCopy.MouseEnter += (_, _) =>
+        {
+            btnCopy.BackColor = Color.FromArgb(20, 0, 180, 255);
+            btnCopy.ForeColor = NeonBlue;
+            btnCopy.Invalidate();
+        };
+        btnCopy.MouseLeave += (_, _) =>
+        {
+            btnCopy.BackColor = Color.FromArgb(8, 0, 30, 50);
+            btnCopy.ForeColor = Color.FromArgb(0, 140, 180);
+            btnCopy.Invalidate();
+        };
         btnCopy.Click += (_, _) =>
         {
             string text;
             lock (_logLock)
-            {
                 text = _logs.Count > 0 ? string.Join("\n", _logs) : "(vazio)";
-            }
             Clipboard.SetText(text);
             AddLog("Logs copiados!");
         };
         logSec.Controls.Add(btnCopy);
-        cardInner += 30;
+        cardInner += 32;
 
         EndSectionCard(logSec, ref y, cardInner);
 
         // ── Footer ──
-        _footer = Lbl("ESC fechar  ·  Arraste o topo para mover", 0, y + 4, W, 18, TextDark, 7.5f);
-        _footer.TextAlign = ContentAlignment.MiddleCenter;
+        _footer = new Label
+        {
+            Text      = "ESC  ·  fechar     ⠿  arraste para mover",
+            Location  = new Point(0, y + 4),
+            Size      = new Size(W, 18),
+            ForeColor = TextDark,
+            BackColor = Color.Transparent,
+            Font      = new Font("Consolas", 7f),
+            TextAlign = ContentAlignment.MiddleCenter
+        };
         Controls.Add(_footer);
 
         int totalH = y + 28;
-        Size = new Size(W, totalH);
+        Size   = new Size(W, totalH);
         Region = MakeRoundRegion(W, totalH, RADIUS);
     }
 
     // ═══════════════════════════════════════════════════════════
-    // Section Card — container com título e borda arredondada
+    // Section Card
     // ═══════════════════════════════════════════════════════════
 
-    private static readonly Color CardBg = Color.FromArgb(22, 24, 34);
-    private static readonly Color CardBorder = Color.FromArgb(38, 40, 56);
+    private static readonly Color CardBg     = Color.FromArgb(11, 14, 24);
+    private static readonly Color CardBorder = Color.FromArgb(20, 35, 60);
     private const int CARD_PAD = 12;
-    private const int CARD_W = W - 24;
+    private const int CARD_W   = W - 24;
 
-    private Panel BeginSectionCard(string title, ref int y, out int innerY)
+    private Panel BeginSectionCard(string title, string badge, ref int y, out int innerY)
     {
         y += 8;
         var card = new Panel
         {
-            Location = new Point(12, y),
-            Size = new Size(CARD_W, 400),
+            Location  = new Point(12, y),
+            Size      = new Size(CARD_W, 400),
             BackColor = CardBg
         };
         card.Paint += (_, e) =>
         {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var pen = new Pen(CardBorder, 1f);
-            e.Graphics.DrawPath(pen, RoundRect(0, 0, card.Width - 1, card.Height - 1, 10));
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            // Fundo com leve gradiente
+            using var bgBrush = new LinearGradientBrush(
+                new Rectangle(0, 0, card.Width, card.Height),
+                Color.FromArgb(14, 18, 32),
+                Color.FromArgb(9, 11, 20),
+                LinearGradientMode.Vertical);
+            var path = RoundRect(0, 0, card.Width - 1, card.Height - 1, 10);
+            g.FillPath(bgBrush, path);
+
+            // Borda com glow sutil
+            using var borderPen = new Pen(Color.FromArgb(35, 0, 140, 200), 1f);
+            g.DrawPath(borderPen, path);
+
+            // Linha neon no topo do card
+            using var topPen = new Pen(Color.FromArgb(80, 0, 180, 255), 1.5f);
+            g.DrawLine(topPen, 10, 0, card.Width - 10, 0);
         };
 
-        // Header clicável com seta
         var headerRow = new Panel
         {
-            Location = new Point(0, 0), Size = new Size(CARD_W, SectionInfo.HEADER_H),
-            BackColor = Color.Transparent, Cursor = Cursors.Hand, Tag = title
+            Location  = new Point(0, 0),
+            Size      = new Size(CARD_W, SectionInfo.HEADER_H),
+            BackColor = Color.Transparent,
+            Cursor    = Cursors.Hand,
+            Tag       = title
         };
 
-        var headerLbl = Lbl(title, CARD_PAD, 7, 200, 18, Accent, 8.5f, FontStyle.Bold);
-        headerLbl.Cursor = Cursors.Hand;
+        // Badge/ícone da seção
+        var badgeLbl = new Label
+        {
+            Text      = badge,
+            Location  = new Point(CARD_PAD, 9),
+            Size      = new Size(18, 18),
+            ForeColor = NeonBlue,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 9f, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Cursor    = Cursors.Hand
+        };
 
-        var arrow = Lbl("▾", CARD_W - 32, 5, 20, 20, TextGray, 11f, FontStyle.Regular);
-        arrow.Cursor = Cursors.Hand;
-        arrow.TextAlign = ContentAlignment.MiddleCenter;
+        var headerLbl = new Label
+        {
+            Text      = title,
+            Location  = new Point(CARD_PAD + 22, 10),
+            Size      = new Size(200, 16),
+            ForeColor = Color.FromArgb(0, 180, 230),
+            BackColor = Color.Transparent,
+            Font      = new Font("Consolas", 8.5f, FontStyle.Bold),
+            Cursor    = Cursors.Hand
+        };
 
-        headerRow.Controls.AddRange(new Control[] { headerLbl, arrow });
+        var arrow = new Label
+        {
+            Text      = "▾",
+            Location  = new Point(CARD_W - 32, 7),
+            Size      = new Size(20, 22),
+            ForeColor = Color.FromArgb(0, 120, 170),
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 10f),
+            Cursor    = Cursors.Hand,
+            TextAlign = ContentAlignment.MiddleCenter
+        };
 
-        // Hover no header
-        headerRow.MouseEnter += (_, _) => headerRow.BackColor = BgRowHover;
-        headerRow.MouseLeave += (_, _) => headerRow.BackColor = Color.Transparent;
-        headerLbl.MouseEnter += (_, _) => headerRow.BackColor = BgRowHover;
-        headerLbl.MouseLeave += (_, _) => headerRow.BackColor = Color.Transparent;
-        arrow.MouseEnter += (_, _) => headerRow.BackColor = BgRowHover;
-        arrow.MouseLeave += (_, _) => headerRow.BackColor = Color.Transparent;
+        headerRow.Controls.AddRange(new Control[] { badgeLbl, headerLbl, arrow });
+
+        // Hover no header — glow sutil
+        EventHandler hoverEnter = (_, _) => headerRow.BackColor = Color.FromArgb(12, 0, 140, 200);
+        EventHandler hoverLeave = (_, _) => headerRow.BackColor = Color.Transparent;
+        headerRow.MouseEnter += hoverEnter; headerRow.MouseLeave += hoverLeave;
+        foreach (Control c in headerRow.Controls) { c.MouseEnter += hoverEnter; c.MouseLeave += hoverLeave; }
 
         card.Controls.Add(headerRow);
 
-        // Separador
+        // Separador neon
         var sep = new Panel
         {
-            Location = new Point(CARD_PAD, SectionInfo.HEADER_H),
-            Size = new Size(CARD_W - CARD_PAD * 2, 1),
-            BackColor = CardBorder
+            Location  = new Point(0, SectionInfo.HEADER_H),
+            Size      = new Size(CARD_W, 1),
+            BackColor = Color.Transparent
+        };
+        sep.Paint += (_, e) =>
+        {
+            using var brush = new LinearGradientBrush(
+                new Rectangle(0, 0, CARD_W, 1),
+                Color.FromArgb(0, NeonBlue),
+                Color.FromArgb(0, NeonBlue),
+                LinearGradientMode.Horizontal);
+            var blend = new ColorBlend(4);
+            blend.Colors    = new[] { Color.FromArgb(0, NeonBlue), Color.FromArgb(60, NeonBlue), Color.FromArgb(60, NeonBlue), Color.FromArgb(0, NeonBlue) };
+            blend.Positions = new[] { 0f, 0.3f, 0.7f, 1f };
+            brush.InterpolationColors = blend;
+            e.Graphics.FillRectangle(brush, 0, 0, CARD_W, 1);
         };
         card.Controls.Add(sep);
 
-        // Registra section info (arrow e click serão conectados em EndSectionCard)
         var info = new SectionInfo { Card = card, Arrow = arrow, Collapsed = false };
         _sections.Add(info);
 
-        // Click para toggle
         Action toggleCollapse = () => ToggleSection(info);
-        headerRow.Click += (_, _) => toggleCollapse();
-        headerLbl.Click += (_, _) => toggleCollapse();
-        arrow.Click += (_, _) => toggleCollapse();
+        headerRow.Click  += (_, _) => toggleCollapse();
+        headerLbl.Click  += (_, _) => toggleCollapse();
+        badgeLbl.Click   += (_, _) => toggleCollapse();
+        arrow.Click      += (_, _) => toggleCollapse();
 
-        innerY = SectionInfo.HEADER_H + 4;
+        innerY = SectionInfo.HEADER_H + 6;
         return card;
     }
 
@@ -347,7 +526,6 @@ public sealed class ControlPanel : Form
         int cardH = innerY + 8;
         card.Size = new Size(CARD_W, cardH);
 
-        // Salva o expanded height na section info
         var info = _sections[_sections.Count - 1];
         info.ExpandedHeight = cardH;
 
@@ -363,7 +541,6 @@ public sealed class ControlPanel : Form
         if (info.Collapsed)
         {
             info.Card.Size = new Size(CARD_W, SectionInfo.HEADER_H);
-            // Esconde todos os controles exceto o headerRow (index 0)
             for (int i = 1; i < info.Card.Controls.Count; i++)
                 info.Card.Controls[i].Visible = false;
         }
@@ -379,8 +556,7 @@ public sealed class ControlPanel : Form
 
     private void RelayoutCards()
     {
-        // Reposiciona todos os section cards e o footer
-        int y = _titleBar != null ? _titleBar.Bottom : 56;
+        int y = _titleBar != null ? _titleBar.Bottom + 8 : 76;
 
         foreach (var sec in _sections)
         {
@@ -392,17 +568,15 @@ public sealed class ControlPanel : Form
         }
 
         if (_footer != null)
-        {
             _footer.Location = new Point(0, y + 4);
-        }
 
         int totalH = y + 28;
-        Size = new Size(W, totalH);
+        Size   = new Size(W, totalH);
         Region = MakeRoundRegion(W, totalH, RADIUS);
     }
 
     // ═══════════════════════════════════════════════════════════
-    // InCard row builders — adicionam controles dentro do card
+    // InCard row builders
     // ═══════════════════════════════════════════════════════════
 
     private (PictureBox toggle, Label val) AddToggleRowInCard(Panel card, string name, ref int iy, Func<bool> getter, Action<bool> setter)
@@ -410,53 +584,87 @@ public sealed class ControlPanel : Form
         int rowW = CARD_W - CARD_PAD * 2;
         var row = new Panel
         {
-            Location = new Point(CARD_PAD, iy), Size = new Size(rowW, 34),
-            BackColor = Color.Transparent, Cursor = Cursors.Hand
+            Location  = new Point(CARD_PAD, iy),
+            Size      = new Size(rowW, 34),
+            BackColor = Color.Transparent,
+            Cursor    = Cursors.Hand
         };
 
-        var lbl = Lbl(name, 2, 6, 130, 22, TextWhite, 9.5f);
-        lbl.Cursor = Cursors.Hand;
+        var lbl = new Label
+        {
+            Text      = name,
+            Location  = new Point(4, 8),
+            Size      = new Size(130, 18),
+            ForeColor = TextWhite,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 9.5f),
+            Cursor    = Cursors.Hand
+        };
 
         var tog = new PictureBox
         {
-            Location = new Point(rowW - 76, 6), Size = new Size(42, 22),
-            BackColor = Color.Transparent, Cursor = Cursors.Hand
+            Location  = new Point(rowW - 76, 7),
+            Size      = new Size(44, 20),
+            BackColor = Color.Transparent,
+            Cursor    = Cursors.Hand
         };
         tog.Paint += (_, e) =>
         {
             bool on = getter();
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var tb = new SolidBrush(on ? GreenOn : RedOff);
-            e.Graphics.FillPath(tb, RoundRect(0, 2, 42, 18, 9));
-            int kx = on ? 23 : 3;
-            using var knob = new SolidBrush(Color.White);
-            e.Graphics.FillEllipse(knob, kx, 4, 14, 14);
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+
+            Color trackColor = on ? Color.FromArgb(0, 160, 100) : Color.FromArgb(40, 20, 30);
+            Color glowColor  = on ? NeonGreen : NeonRed;
+
+            // Track
+            using var tb = new SolidBrush(trackColor);
+            g.FillPath(tb, RoundRect(0, 2, 44, 16, 8));
+
+            // Glow sutil na track quando ON
             if (on)
             {
-                using var glow = new SolidBrush(Color.FromArgb(30, 50, 215, 120));
-                e.Graphics.FillEllipse(glow, kx - 2, 2, 18, 18);
+                using var glowBrush = new SolidBrush(Color.FromArgb(40, glowColor));
+                g.FillPath(glowBrush, RoundRect(-1, 1, 46, 18, 9));
             }
+
+            // Borda da track
+            using var borderPen = new Pen(on ? Color.FromArgb(80, NeonGreen) : Color.FromArgb(60, NeonRed), 1f);
+            g.DrawPath(borderPen, RoundRect(0, 2, 43, 15, 8));
+
+            // Knob
+            int kx = on ? 25 : 3;
+            using var knob = new SolidBrush(Color.FromArgb(220, 235, 255));
+            g.FillEllipse(knob, kx, 4, 14, 12);
+
+            // Glow no knob
+            using var knobGlow = new SolidBrush(Color.FromArgb(60, on ? NeonGreen : NeonRed));
+            g.FillEllipse(knobGlow, kx - 1, 3, 16, 14);
         };
 
-        var val = Lbl(getter() ? "ON" : "OFF", rowW - 32, 7, 30, 20,
-            getter() ? GreenOn : TextGray, 8f, FontStyle.Bold);
+        var val = new Label
+        {
+            Text      = getter() ? "ON" : "OFF",
+            Location  = new Point(rowW - 30, 8),
+            Size      = new Size(30, 18),
+            ForeColor = getter() ? NeonGreen : Color.FromArgb(100, 50, 60),
+            BackColor = Color.Transparent,
+            Font      = new Font("Consolas", 8f, FontStyle.Bold),
+            Cursor    = Cursors.Hand
+        };
 
         row.Controls.AddRange(new Control[] { lbl, tog, val });
 
         Action toggle = () => { setter(!getter()); RefreshValues(); };
-        row.Click += (_, _) => toggle();
-        lbl.Click += (_, _) => toggle();
-        tog.Click += (_, _) => toggle();
-        val.Click += (_, _) => toggle();
+        row.Click  += (_, _) => toggle();
+        lbl.Click  += (_, _) => toggle();
+        tog.Click  += (_, _) => toggle();
+        val.Click  += (_, _) => toggle();
 
-        // Hover
-        row.MouseEnter += (_, _) => row.BackColor = BgRowHover;
-        row.MouseLeave += (_, _) => row.BackColor = Color.Transparent;
-        foreach (Control c in row.Controls)
-        {
-            c.MouseEnter += (_, _) => row.BackColor = BgRowHover;
-            c.MouseLeave += (_, _) => row.BackColor = Color.Transparent;
-        }
+        EventHandler enter = (_, _) => row.BackColor = BgRowHover;
+        EventHandler leave = (_, _) => row.BackColor = Color.Transparent;
+        row.MouseEnter += enter; row.MouseLeave += leave;
+        foreach (Control c in row.Controls) { c.MouseEnter += enter; c.MouseLeave += leave; }
 
         card.Controls.Add(row);
         iy += 36;
@@ -469,43 +677,63 @@ public sealed class ControlPanel : Form
         int rowW = CARD_W - CARD_PAD * 2;
         var row = new Panel
         {
-            Location = new Point(CARD_PAD, iy), Size = new Size(rowW, 34),
+            Location  = new Point(CARD_PAD, iy),
+            Size      = new Size(rowW, 34),
             BackColor = Color.Transparent
         };
 
-        var lbl = Lbl(label, 2, 6, 100, 22, TextWhite, 9.5f);
+        var lbl = new Label
+        {
+            Text      = label,
+            Location  = new Point(4, 8),
+            Size      = new Size(100, 18),
+            ForeColor = TextWhite,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 9.5f)
+        };
 
         preview = new PictureBox
         {
-            Location = new Point(108, 7), Size = new Size(18, 18),
+            Location  = new Point(110, 8),
+            Size      = new Size(18, 18),
             BackColor = Color.Transparent
         };
         preview.Paint += (_, e) =>
         {
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var b = new SolidBrush(PreviewColors[getter()]);
-            e.Graphics.FillEllipse(b, 1, 1, 15, 15);
-            using var p = new Pen(Color.FromArgb(60, PreviewColors[getter()]), 1.5f);
-            e.Graphics.DrawEllipse(p, 0, 0, 17, 17);
+            var g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var c = PreviewColors[getter()];
+            // Glow
+            using var glowBrush = new SolidBrush(Color.FromArgb(50, c));
+            g.FillEllipse(glowBrush, -2, -2, 22, 22);
+            using var b = new SolidBrush(c);
+            g.FillEllipse(b, 2, 2, 14, 14);
+            using var p = new Pen(Color.FromArgb(100, c), 1.5f);
+            g.DrawEllipse(p, 1, 1, 16, 16);
         };
 
-        colorName = Lbl(Settings.ColorPresets[getter()].Name, 132, 6, 70, 22, TextGray, 9f);
+        colorName = new Label
+        {
+            Text      = Settings.ColorPresets[getter()].Name,
+            Location  = new Point(134, 8),
+            Size      = new Size(70, 18),
+            ForeColor = TextGray,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 9f)
+        };
 
         int n = Settings.ColorPresets.Length;
         var btnL = ArrowBtn("◂", rowW - 76, 3);
         var btnR = ArrowBtn("▸", rowW - 38, 3);
         btnL.Click += (_, _) => { setter((getter() - 1 + n) % n); RefreshValues(); };
-        btnR.Click += (_, _) => { setter((getter() + 1) % n); RefreshValues(); };
+        btnR.Click += (_, _) => { setter((getter() + 1) % n);     RefreshValues(); };
 
         row.Controls.AddRange(new Control[] { lbl, preview, colorName, btnL, btnR });
 
-        row.MouseEnter += (_, _) => row.BackColor = BgRowHover;
-        row.MouseLeave += (_, _) => row.BackColor = Color.Transparent;
-        foreach (Control c in row.Controls)
-        {
-            c.MouseEnter += (_, _) => row.BackColor = BgRowHover;
-            c.MouseLeave += (_, _) => row.BackColor = Color.Transparent;
-        }
+        EventHandler enter = (_, _) => row.BackColor = BgRowHover;
+        EventHandler leave = (_, _) => row.BackColor = Color.Transparent;
+        row.MouseEnter += enter; row.MouseLeave += leave;
+        foreach (Control c in row.Controls) { c.MouseEnter += enter; c.MouseLeave += leave; }
 
         card.Controls.Add(row);
         iy += 36;
@@ -517,27 +745,42 @@ public sealed class ControlPanel : Form
         int rowW = CARD_W - CARD_PAD * 2;
         var row = new Panel
         {
-            Location = new Point(CARD_PAD, iy), Size = new Size(rowW, 34),
+            Location  = new Point(CARD_PAD, iy),
+            Size      = new Size(rowW, 34),
             BackColor = Color.Transparent
         };
 
-        var lbl = Lbl(label, 2, 6, 100, 22, TextWhite, 9.5f);
-        nameLabel = Lbl(nameOf(getter()), 120, 6, 90, 22, TextGray, 9f);
+        var lbl = new Label
+        {
+            Text      = label,
+            Location  = new Point(4, 8),
+            Size      = new Size(100, 18),
+            ForeColor = TextWhite,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 9.5f)
+        };
+
+        nameLabel = new Label
+        {
+            Text      = nameOf(getter()),
+            Location  = new Point(120, 8),
+            Size      = new Size(90, 18),
+            ForeColor = Color.FromArgb(0, 160, 200),
+            BackColor = Color.Transparent,
+            Font      = new Font("Consolas", 9f)
+        };
 
         var btnL = ArrowBtn("◂", rowW - 76, 3);
         var btnR = ArrowBtn("▸", rowW - 38, 3);
         btnL.Click += (_, _) => { setter((getter() - 1 + count) % count); RefreshValues(); };
-        btnR.Click += (_, _) => { setter((getter() + 1) % count); RefreshValues(); };
+        btnR.Click += (_, _) => { setter((getter() + 1) % count);         RefreshValues(); };
 
         row.Controls.AddRange(new Control[] { lbl, nameLabel, btnL, btnR });
 
-        row.MouseEnter += (_, _) => row.BackColor = BgRowHover;
-        row.MouseLeave += (_, _) => row.BackColor = Color.Transparent;
-        foreach (Control c in row.Controls)
-        {
-            c.MouseEnter += (_, _) => row.BackColor = BgRowHover;
-            c.MouseLeave += (_, _) => row.BackColor = Color.Transparent;
-        }
+        EventHandler enter = (_, _) => row.BackColor = BgRowHover;
+        EventHandler leave = (_, _) => row.BackColor = Color.Transparent;
+        row.MouseEnter += enter; row.MouseLeave += leave;
+        foreach (Control c in row.Controls) { c.MouseEnter += enter; c.MouseLeave += leave; }
 
         card.Controls.Add(row);
         iy += 36;
@@ -547,21 +790,44 @@ public sealed class ControlPanel : Form
         Action<int> setter, Func<int, string> format, out Label valLabel)
     {
         int rowW = CARD_W - CARD_PAD * 2;
-        var lbl = Lbl(label, CARD_PAD + 2, iy + 2, 100, 18, TextWhite, 9.5f);
-        valLabel = Lbl(format(value), CARD_W - 60, iy + 2, 48, 18, Accent, 9.5f, FontStyle.Bold);
+
+        var lbl = new Label
+        {
+            Text      = label,
+            Location  = new Point(CARD_PAD + 2, iy + 2),
+            Size      = new Size(100, 18),
+            ForeColor = TextWhite,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 9.5f)
+        };
+
+        valLabel = new Label
+        {
+            Text      = format(value),
+            Location  = new Point(CARD_W - 60, iy + 2),
+            Size      = new Size(48, 18),
+            ForeColor = NeonBlue,
+            BackColor = Color.Transparent,
+            Font      = new Font("Consolas", 9.5f, FontStyle.Bold)
+        };
+
         card.Controls.Add(lbl);
         card.Controls.Add(valLabel);
-        iy += 20;
+        iy += 22;
 
         var tb = new TrackBar
         {
-            Location = new Point(CARD_PAD, iy), Size = new Size(rowW, 20),
-            Minimum = min, Maximum = max, Value = value,
-            TickStyle = TickStyle.None, BackColor = CardBg
+            Location  = new Point(CARD_PAD, iy),
+            Size      = new Size(rowW, 20),
+            Minimum   = min,
+            Maximum   = max,
+            Value     = value,
+            TickStyle = TickStyle.None,
+            BackColor = CardBg
         };
         tb.ValueChanged += (_, _) => { setter(tb.Value); RefreshValues(); };
         card.Controls.Add(tb);
-        iy += 26;
+        iy += 28;
         return tb;
     }
 
@@ -570,10 +836,10 @@ public sealed class ControlPanel : Form
     {
         UpdateToggleVisual(_togOverlay, _lblOverlayVal, Settings.ShowOverlay);
         UpdateToggleVisual(_togEnemies, _lblEnemiesVal, Settings.ShowEnemies);
-        UpdateToggleVisual(_togAllies, _lblAlliesVal, Settings.ShowAllies);
-        UpdateToggleVisual(_togHpBar, _lblHpBarVal, Settings.ShowHpBar);
-        UpdateToggleVisual(_togName, _lblNameVal, Settings.ShowName);
-        UpdateToggleVisual(_togDist, _lblDistVal, Settings.ShowDistance);
+        UpdateToggleVisual(_togAllies,  _lblAlliesVal,  Settings.ShowAllies);
+        UpdateToggleVisual(_togHpBar,   _lblHpBarVal,   Settings.ShowHpBar);
+        UpdateToggleVisual(_togName,    _lblNameVal,     Settings.ShowName);
+        UpdateToggleVisual(_togDist,    _lblDistVal,     Settings.ShowDistance);
 
         _prevEnemy.Invalidate();
         _lblEnemyColorName.Text = Settings.ColorPresets[Settings.EnemyColorIndex].Name;
@@ -594,7 +860,7 @@ public sealed class ControlPanel : Form
 
         lock (_logLock)
         {
-            int show = Math.Min(_logs.Count, 4);
+            int show  = Math.Min(_logs.Count, 4);
             int start = _logs.Count - show;
             _logLabel.Text = show > 0 ? string.Join("\n", _logs.GetRange(start, show)) : "";
         }
@@ -603,49 +869,27 @@ public sealed class ControlPanel : Form
     private void UpdateToggleVisual(PictureBox tog, Label val, bool on)
     {
         tog.Invalidate();
-        val.Text = on ? "ON" : "OFF";
-        val.ForeColor = on ? GreenOn : TextGray;
+        val.Text      = on ? "ON" : "OFF";
+        val.ForeColor = on ? NeonGreen : Color.FromArgb(100, 50, 60);
     }
 
     // ── Helpers ──
-
-    private Panel Card(int x, int y, int w, int h)
-    {
-        var p = new Panel
-        {
-            Location = new Point(x, y), Size = new Size(w, h),
-            BackColor = BgCard
-        };
-        p.Paint += (_, e) =>
-        {
-            using var pen = new Pen(Border, 1f);
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            e.Graphics.DrawPath(pen, RoundRect(0, 0, w - 1, h - 1, 8));
-        };
-        return p;
-    }
-
-    private Label Lbl(string text, int x, int y, int w, int h, Color fg, float size, FontStyle style = FontStyle.Regular)
-    {
-        return new Label
-        {
-            Text = text, Location = new Point(x, y), Size = new Size(w, h),
-            ForeColor = fg, BackColor = Color.Transparent,
-            Font = new Font("Segoe UI", size, style), AutoSize = false
-        };
-    }
 
     private Label HoverLabel(string text, int x, int y, int w, int h, Color fg, Color hoverBg)
     {
         var lbl = new Label
         {
-            Text = text, Location = new Point(x, y), Size = new Size(w, h),
-            ForeColor = fg, BackColor = Color.Transparent,
-            Font = new Font("Segoe UI", 11f, FontStyle.Regular),
-            TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand
+            Text      = text,
+            Location  = new Point(x, y),
+            Size      = new Size(w, h),
+            ForeColor = fg,
+            BackColor = Color.Transparent,
+            Font      = new Font("Segoe UI", 11f),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Cursor    = Cursors.Hand
         };
-        lbl.MouseEnter += (_, _) => { lbl.BackColor = hoverBg; lbl.ForeColor = TextWhite; };
-        lbl.MouseLeave += (_, _) => { lbl.BackColor = Color.Transparent; lbl.ForeColor = fg; };
+        lbl.MouseEnter += (_, _) => { lbl.BackColor = hoverBg; lbl.ForeColor = TextWhite; lbl.Invalidate(); };
+        lbl.MouseLeave += (_, _) => { lbl.BackColor = Color.Transparent; lbl.ForeColor = fg; lbl.Invalidate(); };
         return lbl;
     }
 
@@ -653,44 +897,34 @@ public sealed class ControlPanel : Form
     {
         var btn = new Label
         {
-            Text = text, Location = new Point(x, y), Size = new Size(32, 28),
-            ForeColor = TextGray, BackColor = BgRow,
-            Font = new Font("Segoe UI", 12f, FontStyle.Bold),
-            TextAlign = ContentAlignment.MiddleCenter, Cursor = Cursors.Hand
+            Text      = text,
+            Location  = new Point(x, y),
+            Size      = new Size(32, 28),
+            ForeColor = Color.FromArgb(0, 140, 180),
+            BackColor = Color.FromArgb(8, 0, 40, 60),
+            Font      = new Font("Segoe UI", 12f, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Cursor    = Cursors.Hand
         };
         btn.Paint += (_, e) =>
         {
-            using var pen = new Pen(Border);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using var pen = new Pen(Color.FromArgb(50, 0, 140, 180), 1f);
             e.Graphics.DrawPath(pen, RoundRect(0, 0, 31, 27, 6));
         };
-        btn.MouseEnter += (_, _) => { btn.BackColor = Accent; btn.ForeColor = Color.White; };
-        btn.MouseLeave += (_, _) => { btn.BackColor = BgRow; btn.ForeColor = TextGray; };
-        return btn;
-    }
-
-    private Label SectionHeader(string text, int y)
-    {
-        var lbl = Lbl(text, 20, y + 4, 200, 18, AccentDim, 8f, FontStyle.Bold);
-        lbl.ForeColor = TextGray;
-        return lbl;
-    }
-
-    private Panel Divider(int y)
-    {
-        return new Panel { Location = new Point(20, y), Size = new Size(W - 40, 1), BackColor = Border };
-    }
-
-    private void SetRowHover(Panel row)
-    {
-        EventHandler enter = (_, _) => row.BackColor = BgRowHover;
-        EventHandler leave = (_, _) => row.BackColor = BgCard;
-        row.MouseEnter += enter;
-        row.MouseLeave += leave;
-        foreach (Control c in row.Controls)
+        btn.MouseEnter += (_, _) =>
         {
-            c.MouseEnter += enter;
-            c.MouseLeave += leave;
-        }
+            btn.BackColor = Color.FromArgb(25, 0, 180, 255);
+            btn.ForeColor = NeonBlue;
+            btn.Invalidate();
+        };
+        btn.MouseLeave += (_, _) =>
+        {
+            btn.BackColor = Color.FromArgb(8, 0, 40, 60);
+            btn.ForeColor = Color.FromArgb(0, 140, 180);
+            btn.Invalidate();
+        };
+        return btn;
     }
 
     // ── Rounded rectangle path ──
@@ -698,10 +932,10 @@ public sealed class ControlPanel : Form
     {
         var path = new GraphicsPath();
         int d = r * 2;
-        path.AddArc(x, y, d, d, 180, 90);
-        path.AddArc(x + w - d, y, d, d, 270, 90);
-        path.AddArc(x + w - d, y + h - d, d, d, 0, 90);
-        path.AddArc(x, y + h - d, d, d, 90, 90);
+        path.AddArc(x,         y,         d, d, 180, 90);
+        path.AddArc(x + w - d, y,         d, d, 270, 90);
+        path.AddArc(x + w - d, y + h - d, d, d,   0, 90);
+        path.AddArc(x,         y + h - d, d, d,  90, 90);
         path.CloseFigure();
         return path;
     }

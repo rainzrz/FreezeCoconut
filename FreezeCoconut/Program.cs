@@ -69,6 +69,8 @@ internal static class Program
     [DllImport("user32.dll")] static extern IntPtr FindWindow(string cls, string title);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr hwnd, out System.Drawing.Rectangle r);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr hwnd, ref System.Drawing.Point pt);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr hwnd, int nCmdShow);
 
     private static ControlPanel _panel;
 
@@ -83,25 +85,24 @@ internal static class Program
         Application.EnableVisualStyles();
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 
-        // Atualiza offsets do cs2-dumper antes de tudo
-        bool offsetsOk = OffsetUpdater.Update();
-
-        // Cria o painel de controle
+        // Cria o painel imediatamente — não espera offsets
         _panel = new ControlPanel();
-
-        // Mostra todos os logs do OffsetUpdater no painel
-        foreach (var msg in OffsetUpdater.Logs)
-            Log(msg);
 
         // Redireciona logs do EntityReader pro painel
         EntityReader.LogCallback = (msg) => Log(msg);
 
-        if (offsetsOk)
-            Log("Offsets atualizados do cs2-dumper");
-        else
-            Log("Offsets: usando defaults (sem internet?)");
-
-        Log($"EntityList=0x{OffsetUpdater.dwEntityList:X} ViewMatrix=0x{OffsetUpdater.dwViewMatrix:X}");
+        // Atualiza offsets em background — não bloqueia a UI
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            bool ok = OffsetUpdater.Update();
+            _panel?.Invoke(() =>
+            {
+                foreach (var msg in OffsetUpdater.Logs)
+                    Log(msg);
+                Log(ok ? "Offsets atualizados" : "Offsets: usando defaults (sem internet?)");
+                Log($"EntityList=0x{OffsetUpdater.dwEntityList:X} ViewMatrix=0x{OffsetUpdater.dwViewMatrix:X}");
+            });
+        });
 
         // Detecta tamanho da janela do CS2
         IntPtr csHwnd = FindWindow(null, "Counter-Strike 2");
@@ -216,6 +217,20 @@ internal static class Program
                 Log("Conectado ao CS2");
 
             renderThread.Start();
+
+            // Aguarda D2D inicializar, depois força um frame limpo antes de dar foco ao CS2
+            System.Threading.Tasks.Task.Run(() =>
+            {
+                while (!overlay.IsReady && !overlay.IsDisposed)
+                    Thread.Sleep(10);
+                Thread.Sleep(80); // garante que o primeiro frame foi desenhado
+
+                if (csHwnd != IntPtr.Zero)
+                {
+                    ShowWindow(csHwnd, 9); // SW_RESTORE
+                    SetForegroundWindow(csHwnd);
+                }
+            });
         };
 
         overlay.FormClosed += (_, _) =>
