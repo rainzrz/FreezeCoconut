@@ -169,26 +169,26 @@ public static class EntityReader
     }
 
     // Lê posições dos bones via CSkeletonInstance
-    // sceneNode = m_pGameSceneNode do pawn
+    // sceneNode = ponteiro para CGameSceneNode (já desreferenciado)
     private static Vector3[] ReadBones(IDataProvider prov, IntPtr sceneNode)
     {
         try
         {
-            // modelState está em sceneNode + m_pGameSceneNode_modelState
-            long modelStateAddr = (long)sceneNode + OffsetUpdater.m_pGameSceneNode_modelState;
-            // bone array pointer está em modelState + m_pBoneArray
-            IntPtr boneArrayPtr = prov.ReadPtr((IntPtr)(modelStateAddr + OffsetUpdater.m_pBoneArray));
+            // sceneNode é CSkeletonInstance; m_modelState é uma struct inline em sceneNode + 0x160
+            // dentro de m_modelState, offset 0x80 é o ponteiro para o bone array
+            long boneArrayPtrAddr = (long)sceneNode + OffsetUpdater.m_modelState + OffsetUpdater.m_pBoneArray;
+            IntPtr boneArrayPtr = prov.ReadPtr((IntPtr)boneArrayPtrAddr);
             if (boneArrayPtr == IntPtr.Zero || (long)boneArrayPtr < 0x10000L) return null;
 
-            int maxBone = 28; // cobre todos os bones que usamos
+            int maxBone = 28;
             var bones = new Vector3[maxBone];
             for (int b = 0; b < maxBone; b++)
             {
-                // Cada bone = 32 bytes (Vector3 pos + padding)
+                // Cada bone = 32 bytes: X(4) Y(4) Z(4) + padding
                 long boneAddr = (long)boneArrayPtr + b * 32L;
                 Vector3 bonePos = prov.ReadVector3((IntPtr)boneAddr);
                 if (!float.IsFinite(bonePos.X) || MathF.Abs(bonePos.X) > 16384f)
-                    return null; // leitura inválida, descarta
+                    return null;
                 bones[b] = bonePos;
             }
             return bones;

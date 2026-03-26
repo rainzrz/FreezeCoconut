@@ -196,9 +196,6 @@ internal static class Program
                             OverlayRenderer.DrawSkeleton(overlay, p.Bones, viewMatrix, color);
                     }
 
-                    // Radar 2D
-                    if (Settings.ShowRadar)
-                        OverlayRenderer.DrawRadar(overlay, localPos, players, EntityReader.LocalTeam);
                 }
 
                 overlay.EndFrame();
