@@ -212,88 +212,50 @@ public static class OverlayRenderer
         => new SolidColorBrush(rt, color);
 
     // ── Skeleton ──
-    // Constrói o skeleton a partir de Origin (pé) e HeadPos (cabeça) sem depender de bone offsets.
-    // Divide o corpo em proporções fixas — funciona independente de updates do jogo.
+    // Desenha linhas entre os bones projetados na tela
     public static void DrawSkeleton(
         DirectXOverlay overlay,
-        Vector3 origin,   // pé do player
-        Vector3 headPos,  // cabeça do player
+        Vector3[] bones,
         Matrix4x4 viewMatrix,
         RawColor4 color)
     {
-        // Pontos do corpo interpolados entre pé e cabeça
-        // head=1.0, neck=0.88, shoulder=0.78, chest=0.65, pelvis=0.45, knee=0.22, foot=0.0
-        Vector3 Lerp(float t) => new Vector3(
-            origin.X + (headPos.X - origin.X) * t,
-            origin.Y + (headPos.Y - origin.Y) * t,
-            origin.Z + (headPos.Z - origin.Z) * t);
-
-        var head     = headPos;
-        var neck     = Lerp(0.88f);
-        var shoulder = Lerp(0.78f);
-        var chest    = Lerp(0.65f);
-        var pelvis   = Lerp(0.45f);
-        var kneeL    = Lerp(0.22f);
-        var kneeR    = Lerp(0.22f);
-        var foot     = origin;
-
-        // Largura lateral estimada baseada na altura do player em unidades de mapa
-        float height = MathF.Sqrt(
-            (headPos.X - origin.X) * (headPos.X - origin.X) +
-            (headPos.Y - origin.Y) * (headPos.Y - origin.Y) +
-            (headPos.Z - origin.Z) * (headPos.Z - origin.Z));
-        float hw = height * 0.18f; // metade da largura dos ombros
-
-        // Direção perpendicular no plano XY
-        float dx = headPos.X - origin.X;
-        float dy = headPos.Y - origin.Y;
-        float len = MathF.Sqrt(dx * dx + dy * dy);
-        float px = len > 0.01f ? -dy / len : 1f;
-        float py = len > 0.01f ?  dx / len : 0f;
-
-        Vector3 Offset(Vector3 p, float w) => new Vector3(p.X + px * w, p.Y + py * w, p.Z);
-
-        var shoulderL = Offset(shoulder, -hw);
-        var shoulderR = Offset(shoulder,  hw);
-        var elbowL    = Offset(chest,    -hw * 0.9f);
-        var elbowR    = Offset(chest,     hw * 0.9f);
-        var handL     = Offset(pelvis,   -hw * 0.7f);
-        var handR     = Offset(pelvis,    hw * 0.7f);
-        var hipL      = Offset(pelvis,   -hw * 0.4f);
-        var hipR      = Offset(pelvis,    hw * 0.4f);
-        var kneeLS    = Offset(kneeL,    -hw * 0.3f);
-        var kneeRS    = Offset(kneeR,     hw * 0.3f);
-        var footL     = Offset(foot,     -hw * 0.25f);
-        var footR     = Offset(foot,      hw * 0.25f);
-
+        if (bones == null) return;
         var rt = overlay.RenderTarget;
         using var brush = new SolidColorBrush(rt, color);
-        int w = overlay.ScreenW, h = overlay.ScreenH;
 
-        void Line(Vector3 a, Vector3 b)
+        void Line(int a, int b)
         {
-            if (!WorldToScreen(a, viewMatrix, w, h, out var sa)) return;
-            if (!WorldToScreen(b, viewMatrix, w, h, out var sb)) return;
+            if (a >= bones.Length || b >= bones.Length) return;
+            if (!WorldToScreen(bones[a], viewMatrix, overlay.ScreenW, overlay.ScreenH, out var sa)) return;
+            if (!WorldToScreen(bones[b], viewMatrix, overlay.ScreenW, overlay.ScreenH, out var sb)) return;
             rt.DrawLine(sa, sb, brush, 1.2f);
         }
 
-        // Coluna
-        Line(head, neck);
-        Line(neck, shoulder);
-        Line(shoulder, chest);
-        Line(chest, pelvis);
+        // Coluna vertebral
+        Line(EntityReader.BoneIndex.Head,     EntityReader.BoneIndex.Neck);
+        Line(EntityReader.BoneIndex.Neck,     EntityReader.BoneIndex.SpineTop);
+        Line(EntityReader.BoneIndex.SpineTop, EntityReader.BoneIndex.SpineMid);
+        Line(EntityReader.BoneIndex.SpineMid, EntityReader.BoneIndex.Pelvis);
 
-        // Braços
-        Line(shoulderL, elbowL);
-        Line(elbowL, handL);
-        Line(shoulderR, elbowR);
-        Line(elbowR, handR);
+        // Braço esquerdo
+        Line(EntityReader.BoneIndex.SpineTop,  EntityReader.BoneIndex.ShoulderL);
+        Line(EntityReader.BoneIndex.ShoulderL, EntityReader.BoneIndex.ElbowL);
+        Line(EntityReader.BoneIndex.ElbowL,    EntityReader.BoneIndex.HandL);
 
-        // Pernas
-        Line(hipL, kneeLS);
-        Line(kneeLS, footL);
-        Line(hipR, kneeRS);
-        Line(kneeRS, footR);
+        // Braço direito
+        Line(EntityReader.BoneIndex.SpineTop,  EntityReader.BoneIndex.ShoulderR);
+        Line(EntityReader.BoneIndex.ShoulderR, EntityReader.BoneIndex.ElbowR);
+        Line(EntityReader.BoneIndex.ElbowR,    EntityReader.BoneIndex.HandR);
+
+        // Perna esquerda
+        Line(EntityReader.BoneIndex.Pelvis, EntityReader.BoneIndex.HipL);
+        Line(EntityReader.BoneIndex.HipL,   EntityReader.BoneIndex.KneeL);
+        Line(EntityReader.BoneIndex.KneeL,  EntityReader.BoneIndex.FootL);
+
+        // Perna direita
+        Line(EntityReader.BoneIndex.Pelvis, EntityReader.BoneIndex.HipR);
+        Line(EntityReader.BoneIndex.HipR,   EntityReader.BoneIndex.KneeR);
+        Line(EntityReader.BoneIndex.KneeR,  EntityReader.BoneIndex.FootR);
     }
 
 }

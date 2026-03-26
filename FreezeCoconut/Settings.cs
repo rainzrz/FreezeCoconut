@@ -12,7 +12,7 @@ public static class Settings
     public static bool ShowHpBar    = true;
     public static bool ShowName     = false;
     public static bool ShowDistance  = false;
-    public static bool ShowMarker    = false;
+    public static bool ShowMarker    = true;
     public static bool ShowSkeleton       = true;
     public static int  SkeletonColorIndex = 0; // default: vermelho (inimigo)
 
