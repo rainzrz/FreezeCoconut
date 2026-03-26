@@ -184,8 +184,9 @@ public static class EntityReader
             var bones = new Vector3[maxBone];
             for (int b = 0; b < maxBone; b++)
             {
-                // Cada bone = 32 bytes: X(4) Y(4) Z(4) + padding
-                long boneAddr = (long)boneArrayPtr + b * 32L;
+                // Struct do bone no CS2: matrix 3x4 de floats = 48 bytes por bone
+                // Os primeiros 3 floats (offset +0, +4, +8) são posição X, Y, Z
+                long boneAddr = (long)boneArrayPtr + b * 48L;
                 Vector3 bonePos = prov.ReadVector3((IntPtr)boneAddr);
                 if (!float.IsFinite(bonePos.X) || MathF.Abs(bonePos.X) > 16384f)
                     return null;
