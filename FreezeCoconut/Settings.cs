@@ -5,13 +5,14 @@ public static class Settings
 {
     // Visibilidade
     public static bool ShowEnemies = true;
-    public static bool ShowAllies  = true;
+    public static bool ShowAllies  = false;
     public static bool ShowOverlay = true;
 
     // Info toggles
     public static bool ShowHpBar    = true;
     public static bool ShowName     = false;
     public static bool ShowDistance  = false;
+    public static bool ShowMarker    = true;
     public static bool ShowSkeleton       = true;
     public static int  SkeletonColorIndex = 0; // default: vermelho (inimigo)
 

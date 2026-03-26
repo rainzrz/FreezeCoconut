@@ -52,9 +52,9 @@ public sealed class ControlPanel : Form
 
     // ── Refresh fields ──
     private Label _lblOverlayVal, _lblEnemiesVal, _lblAlliesVal;
-    private Label _lblHpBarVal, _lblNameVal, _lblDistVal, _lblSkeletonVal;
+    private Label _lblHpBarVal, _lblNameVal, _lblDistVal, _lblSkeletonVal, _lblMarkerVal;
     private PictureBox _togOverlay, _togEnemies, _togAllies;
-    private PictureBox _togHpBar, _togName, _togDist, _togSkeleton;
+    private PictureBox _togHpBar, _togName, _togDist, _togSkeleton, _togMarker;
     private Label _lblEnemyColorName, _lblAllyColorName, _lblSkeletonColorName;
     private PictureBox _prevEnemy, _prevAlly, _prevSkeleton;
     private Label _lblMarkerName;
@@ -282,6 +282,7 @@ public sealed class ControlPanel : Form
         // Card: INFORMACOES
         // ══════════════════════════════════════════
         var infoCard = BeginSectionCard("INFORMACOES", "◉", ref y, out cardInner);
+        (_togMarker,   _lblMarkerVal)   = AddToggleRowInCard(infoCard, "Marcador",    ref cardInner, () => Settings.ShowMarker,   v => Settings.ShowMarker   = v);
         (_togHpBar,    _lblHpBarVal)    = AddToggleRowInCard(infoCard, "Barra de HP", ref cardInner, () => Settings.ShowHpBar,    v => Settings.ShowHpBar    = v);
         (_togName,     _lblNameVal)     = AddToggleRowInCard(infoCard, "Nome",        ref cardInner, () => Settings.ShowName,     v => Settings.ShowName     = v);
         (_togDist,     _lblDistVal)     = AddToggleRowInCard(infoCard, "Distancia",   ref cardInner, () => Settings.ShowDistance, v => Settings.ShowDistance = v);
@@ -851,6 +852,7 @@ public sealed class ControlPanel : Form
         UpdateToggleVisual(_togOverlay, _lblOverlayVal, Settings.ShowOverlay);
         UpdateToggleVisual(_togEnemies, _lblEnemiesVal, Settings.ShowEnemies);
         UpdateToggleVisual(_togAllies,  _lblAlliesVal,  Settings.ShowAllies);
+        UpdateToggleVisual(_togMarker,   _lblMarkerVal,   Settings.ShowMarker);
         UpdateToggleVisual(_togHpBar,    _lblHpBarVal,    Settings.ShowHpBar);
         UpdateToggleVisual(_togName,     _lblNameVal,     Settings.ShowName);
         UpdateToggleVisual(_togDist,     _lblDistVal,     Settings.ShowDistance);

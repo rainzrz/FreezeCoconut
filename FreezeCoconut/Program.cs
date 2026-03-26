@@ -182,8 +182,8 @@ internal static class Program
                         float dz = p.Origin.Z - localPos.Z;
                         float dist = MathF.Sqrt(dx * dx + dy * dy + dz * dz) / 39.37f;
 
-                        // Marcador aparece apenas além da distância mínima configurada
-                        if (dist >= Settings.MarkerHideDistanceM)
+                        // Marcador aparece apenas se habilitado e além da distância mínima
+                        if (Settings.ShowMarker && dist >= Settings.MarkerHideDistanceM)
                         {
                             OverlayRenderer.DrawPlayer(
                                 overlay, p.HeadPos, viewMatrix,
