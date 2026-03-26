@@ -191,9 +191,9 @@ internal static class Program
                                 p.Name, p.Health, dist);
                         }
 
-                        // Skeleton sempre visível (quando habilitado)
-                        if (Settings.ShowSkeleton)
-                            OverlayRenderer.DrawSkeleton(overlay, p.Bones, viewMatrix, color);
+                        // Skeleton — só para outros jogadores, nunca para o local player
+                        if (Settings.ShowSkeleton && !IsLocalPlayer(p, localPos))
+                            OverlayRenderer.DrawSkeleton(overlay, p.Bones, viewMatrix, Settings.SkeletonColor);
                     }
 
                 }
@@ -256,6 +256,14 @@ internal static class Program
         // Mostra ambas as janelas
         _panel.Show();
         Application.Run(overlay);
+    }
+
+    // Considera local player quando a origem é idêntica à posição lida pelo EntityReader
+    static bool IsLocalPlayer(EntityReader.PlayerInfo p, Vector3 localPos)
+    {
+        return MathF.Abs(p.Origin.X - localPos.X) < 0.1f
+            && MathF.Abs(p.Origin.Y - localPos.Y) < 0.1f
+            && MathF.Abs(p.Origin.Z - localPos.Z) < 0.1f;
     }
 
     static Matrix4x4 FallbackMatrix()

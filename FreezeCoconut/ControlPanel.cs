@@ -52,11 +52,11 @@ public sealed class ControlPanel : Form
 
     // ── Refresh fields ──
     private Label _lblOverlayVal, _lblEnemiesVal, _lblAlliesVal;
-    private Label _lblHpBarVal, _lblNameVal, _lblDistVal;
+    private Label _lblHpBarVal, _lblNameVal, _lblDistVal, _lblSkeletonVal;
     private PictureBox _togOverlay, _togEnemies, _togAllies;
-    private PictureBox _togHpBar, _togName, _togDist;
-    private Label _lblEnemyColorName, _lblAllyColorName;
-    private PictureBox _prevEnemy, _prevAlly;
+    private PictureBox _togHpBar, _togName, _togDist, _togSkeleton;
+    private Label _lblEnemyColorName, _lblAllyColorName, _lblSkeletonColorName;
+    private PictureBox _prevEnemy, _prevAlly, _prevSkeleton;
     private Label _lblMarkerName;
     private Label _lblSizeVal, _lblOpacityVal;
     private TrackBar _trackSize, _trackOpacity;
@@ -281,9 +281,13 @@ public sealed class ControlPanel : Form
         // Card: INFORMACOES
         // ══════════════════════════════════════════
         var infoCard = BeginSectionCard("INFORMACOES", "◉", ref y, out cardInner);
-        (_togHpBar, _lblHpBarVal) = AddToggleRowInCard(infoCard, "Barra de HP", ref cardInner, () => Settings.ShowHpBar,    v => Settings.ShowHpBar    = v);
-        (_togName,  _lblNameVal)  = AddToggleRowInCard(infoCard, "Nome",        ref cardInner, () => Settings.ShowName,     v => Settings.ShowName     = v);
-        (_togDist,  _lblDistVal)  = AddToggleRowInCard(infoCard, "Distancia",   ref cardInner, () => Settings.ShowDistance, v => Settings.ShowDistance = v);
+        (_togHpBar,    _lblHpBarVal)    = AddToggleRowInCard(infoCard, "Barra de HP", ref cardInner, () => Settings.ShowHpBar,    v => Settings.ShowHpBar    = v);
+        (_togName,     _lblNameVal)     = AddToggleRowInCard(infoCard, "Nome",        ref cardInner, () => Settings.ShowName,     v => Settings.ShowName     = v);
+        (_togDist,     _lblDistVal)     = AddToggleRowInCard(infoCard, "Distancia",   ref cardInner, () => Settings.ShowDistance, v => Settings.ShowDistance = v);
+        (_togSkeleton, _lblSkeletonVal) = AddToggleRowInCard(infoCard, "Skeleton",    ref cardInner, () => Settings.ShowSkeleton, v => Settings.ShowSkeleton = v);
+        AddColorRowInCard(infoCard, "Cor Skeleton", ref cardInner,
+            () => Settings.SkeletonColorIndex, v => Settings.SkeletonColorIndex = v,
+            out _prevSkeleton, out _lblSkeletonColorName);
         EndSectionCard(infoCard, ref y, cardInner);
 
         // ══════════════════════════════════════════
@@ -837,14 +841,17 @@ public sealed class ControlPanel : Form
         UpdateToggleVisual(_togOverlay, _lblOverlayVal, Settings.ShowOverlay);
         UpdateToggleVisual(_togEnemies, _lblEnemiesVal, Settings.ShowEnemies);
         UpdateToggleVisual(_togAllies,  _lblAlliesVal,  Settings.ShowAllies);
-        UpdateToggleVisual(_togHpBar,   _lblHpBarVal,   Settings.ShowHpBar);
-        UpdateToggleVisual(_togName,    _lblNameVal,     Settings.ShowName);
-        UpdateToggleVisual(_togDist,    _lblDistVal,     Settings.ShowDistance);
+        UpdateToggleVisual(_togHpBar,    _lblHpBarVal,    Settings.ShowHpBar);
+        UpdateToggleVisual(_togName,     _lblNameVal,     Settings.ShowName);
+        UpdateToggleVisual(_togDist,     _lblDistVal,     Settings.ShowDistance);
+        UpdateToggleVisual(_togSkeleton, _lblSkeletonVal, Settings.ShowSkeleton);
 
         _prevEnemy.Invalidate();
         _lblEnemyColorName.Text = Settings.ColorPresets[Settings.EnemyColorIndex].Name;
         _prevAlly.Invalidate();
         _lblAllyColorName.Text = Settings.ColorPresets[Settings.AllyColorIndex].Name;
+        _prevSkeleton.Invalidate();
+        _lblSkeletonColorName.Text = Settings.ColorPresets[Settings.SkeletonColorIndex].Name;
 
         if (_lblMarkerName != null)
             _lblMarkerName.Text = Settings.MarkerNames[(int)Settings.Marker];

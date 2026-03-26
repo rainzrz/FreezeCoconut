@@ -12,7 +12,17 @@ public static class Settings
     public static bool ShowHpBar    = true;
     public static bool ShowName     = false;
     public static bool ShowDistance  = false;
-    public static bool ShowSkeleton  = true;
+    public static bool ShowSkeleton       = true;
+    public static int  SkeletonColorIndex = 0; // default: vermelho (inimigo)
+
+    public static RawColor4 SkeletonColor
+    {
+        get
+        {
+            var c = ColorPresets[SkeletonColorIndex].Color;
+            return new RawColor4(c.R, c.G, c.B, Opacity);
+        }
+    }
 
     // Marcador some abaixo desta distância (em metros)
     public static float MarkerHideDistanceM = 8f;
