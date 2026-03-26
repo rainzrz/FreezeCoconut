@@ -193,7 +193,7 @@ internal static class Program
                                     p.Name, p.Health, dist);
 
                             if (Settings.ShowSkeleton && !IsLocalPlayer(p, localPos))
-                                OverlayRenderer.DrawSkeleton(overlay, p.Bones, viewMatrix, Settings.SkeletonColor);
+                                OverlayRenderer.DrawSkeleton(overlay, p.Origin, p.HeadPos, viewMatrix, Settings.SkeletonColor);
                         }
                     }
 
