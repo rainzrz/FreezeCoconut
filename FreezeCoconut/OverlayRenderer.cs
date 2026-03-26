@@ -210,4 +210,100 @@ public static class OverlayRenderer
 
     private static SolidColorBrush TempBrush(RenderTarget rt, RawColor4 color)
         => new SolidColorBrush(rt, color);
+
+    // ── Skeleton ──
+    // Desenha linhas entre os bones projetados na tela
+    public static void DrawSkeleton(
+        DirectXOverlay overlay,
+        Vector3[] bones,
+        Matrix4x4 viewMatrix,
+        RawColor4 color)
+    {
+        if (bones == null) return;
+        var rt = overlay.RenderTarget;
+        using var brush = new SolidColorBrush(rt, color);
+
+        void Line(int a, int b)
+        {
+            if (a >= bones.Length || b >= bones.Length) return;
+            if (!WorldToScreen(bones[a], viewMatrix, overlay.ScreenW, overlay.ScreenH, out var sa)) return;
+            if (!WorldToScreen(bones[b], viewMatrix, overlay.ScreenW, overlay.ScreenH, out var sb)) return;
+            rt.DrawLine(sa, sb, brush, 1.2f);
+        }
+
+        // Coluna vertebral
+        Line(EntityReader.BoneIndex.Head,     EntityReader.BoneIndex.Neck);
+        Line(EntityReader.BoneIndex.Neck,     EntityReader.BoneIndex.SpineTop);
+        Line(EntityReader.BoneIndex.SpineTop, EntityReader.BoneIndex.SpineMid);
+        Line(EntityReader.BoneIndex.SpineMid, EntityReader.BoneIndex.Pelvis);
+
+        // Braço esquerdo
+        Line(EntityReader.BoneIndex.SpineTop,  EntityReader.BoneIndex.ShoulderL);
+        Line(EntityReader.BoneIndex.ShoulderL, EntityReader.BoneIndex.ElbowL);
+        Line(EntityReader.BoneIndex.ElbowL,    EntityReader.BoneIndex.HandL);
+
+        // Braço direito
+        Line(EntityReader.BoneIndex.SpineTop,  EntityReader.BoneIndex.ShoulderR);
+        Line(EntityReader.BoneIndex.ShoulderR, EntityReader.BoneIndex.ElbowR);
+        Line(EntityReader.BoneIndex.ElbowR,    EntityReader.BoneIndex.HandR);
+
+        // Perna esquerda
+        Line(EntityReader.BoneIndex.Pelvis, EntityReader.BoneIndex.HipL);
+        Line(EntityReader.BoneIndex.HipL,   EntityReader.BoneIndex.KneeL);
+        Line(EntityReader.BoneIndex.KneeL,  EntityReader.BoneIndex.FootL);
+
+        // Perna direita
+        Line(EntityReader.BoneIndex.Pelvis, EntityReader.BoneIndex.HipR);
+        Line(EntityReader.BoneIndex.HipR,   EntityReader.BoneIndex.KneeR);
+        Line(EntityReader.BoneIndex.KneeR,  EntityReader.BoneIndex.FootR);
+    }
+
+    // ── Radar 2D ──
+    // Desenha um mini-mapa no canto inferior direito com a posição dos inimigos
+    public static void DrawRadar(
+        DirectXOverlay overlay,
+        Vector3 localPos,
+        System.Collections.Generic.List<EntityReader.PlayerInfo> players,
+        int localTeam)
+    {
+        var rt = overlay.RenderTarget;
+        float size   = Settings.RadarSize;
+        float scale  = Settings.RadarScale;
+        float margin = 16f;
+        float rx = overlay.ScreenW - size - margin;
+        float ry = overlay.ScreenH - size - margin;
+
+        // Fundo
+        using var bgBrush = new SolidColorBrush(rt, new RawColor4(0f, 0f, 0f, 0.55f));
+        rt.FillRectangle(new RawRectangleF(rx, ry, rx + size, ry + size), bgBrush);
+
+        // Borda
+        using var borderBrush = new SolidColorBrush(rt, new RawColor4(0.2f, 0.8f, 0.4f, 0.7f));
+        rt.DrawRectangle(new RawRectangleF(rx, ry, rx + size, ry + size), borderBrush, 1f);
+
+        // Ponto do jogador local (centro)
+        float cx = rx + size / 2f;
+        float cy = ry + size / 2f;
+        using var selfBrush = new SolidColorBrush(rt, new RawColor4(0.2f, 1f, 0.4f, 1f));
+        rt.FillEllipse(new Ellipse(new RawVector2(cx, cy), 4f, 4f), selfBrush);
+
+        // Players
+        foreach (var p in players)
+        {
+            bool isEnemy = p.Team != localTeam;
+            float dx =  (p.Origin.X - localPos.X) * scale;
+            float dy = -(p.Origin.Y - localPos.Y) * scale; // Y invertido na tela
+
+            float px = cx + dx;
+            float py = cy + dy;
+
+            // Clamp dentro do radar
+            px = Math.Clamp(px, rx + 3f, rx + size - 3f);
+            py = Math.Clamp(py, ry + 3f, ry + size - 3f);
+
+            var dotColor = isEnemy ? Settings.EnemyColor : Settings.AllyColor;
+            using var dotBrush = new SolidColorBrush(rt, dotColor);
+            rt.FillEllipse(new Ellipse(new RawVector2(px, py), 3.5f, 3.5f), dotBrush);
+        }
+    }
 }

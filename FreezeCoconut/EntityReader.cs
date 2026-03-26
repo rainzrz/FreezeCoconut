@@ -21,14 +21,37 @@ public static class EntityReader
     private const int IDENTITY_STRIDE    = 112;
     private const int SCAN_LIMIT         = 1024;
 
+    // Índices de bones do CS2 (modelo padrão)
+    public static class BoneIndex
+    {
+        public const int Head      = 6;
+        public const int Neck      = 5;
+        public const int SpineTop  = 4;
+        public const int SpineMid  = 2;
+        public const int Pelvis    = 0;
+        public const int ShoulderL = 8;
+        public const int ShoulderR = 13;
+        public const int ElbowL    = 9;
+        public const int ElbowR    = 14;
+        public const int HandL     = 11;
+        public const int HandR     = 16;
+        public const int HipL      = 22;
+        public const int HipR      = 25;
+        public const int KneeL     = 23;
+        public const int KneeR     = 26;
+        public const int FootL     = 24;
+        public const int FootR     = 27;
+    }
+
     public class PlayerInfo
     {
-        public string  Name;
-        public Vector3 Origin;
-        public Vector3 HeadPos;
-        public int     Health;
-        public int     Team;
-        public bool    IsAlive;
+        public string    Name;
+        public Vector3   Origin;
+        public Vector3   HeadPos;
+        public int       Health;
+        public int       Team;
+        public bool      IsAlive;
+        public Vector3[] Bones; // null se não foi possível ler
 
         public PlayerInfo(string name, Vector3 origin, int health, int team)
         {
@@ -132,7 +155,9 @@ public static class EntityReader
                 if (name.Length == 0)
                     name = team == 3 ? "CT" : "T";
 
-                players.Add(new PlayerInfo(name, pos, pawnHp, team));
+                var info = new PlayerInfo(name, pos, pawnHp, team);
+                info.Bones = ReadBones(prov, sceneNode);
+                players.Add(info);
             }
             catch { }
         }
@@ -141,5 +166,33 @@ public static class EntityReader
             LogCallback?.Invoke($"Players: {players.Count} encontrado(s)");
 
         return players;
+    }
+
+    // Lê posições dos bones via CSkeletonInstance
+    // sceneNode = m_pGameSceneNode do pawn
+    private static Vector3[] ReadBones(IDataProvider prov, IntPtr sceneNode)
+    {
+        try
+        {
+            // modelState está em sceneNode + m_pGameSceneNode_modelState
+            long modelStateAddr = (long)sceneNode + OffsetUpdater.m_pGameSceneNode_modelState;
+            // bone array pointer está em modelState + m_pBoneArray
+            IntPtr boneArrayPtr = prov.ReadPtr((IntPtr)(modelStateAddr + OffsetUpdater.m_pBoneArray));
+            if (boneArrayPtr == IntPtr.Zero || (long)boneArrayPtr < 0x10000L) return null;
+
+            int maxBone = 28; // cobre todos os bones que usamos
+            var bones = new Vector3[maxBone];
+            for (int b = 0; b < maxBone; b++)
+            {
+                // Cada bone = 32 bytes (Vector3 pos + padding)
+                long boneAddr = (long)boneArrayPtr + b * 32L;
+                Vector3 bonePos = prov.ReadVector3((IntPtr)boneAddr);
+                if (!float.IsFinite(bonePos.X) || MathF.Abs(bonePos.X) > 16384f)
+                    return null; // leitura inválida, descarta
+                bones[b] = bonePos;
+            }
+            return bones;
+        }
+        catch { return null; }
     }
 }

@@ -39,6 +39,8 @@ public static class OffsetUpdater
     public static int m_bPawnIsAlive = 2324;
     public static int m_iPawnHealth = 2328;
     public static int m_hController = 5536;
+    public static int m_pBoneArray  = 0x80;  // CSkeletonInstance → m_modelState+0x80 = bone array
+    public static int m_pGameSceneNode_modelState = 0x170; // offset de m_pGameSceneNode até model state
 
     private static void L(string msg) => Logs.Add(msg);
 

@@ -182,11 +182,23 @@ internal static class Program
                         float dz = p.Origin.Z - localPos.Z;
                         float dist = MathF.Sqrt(dx * dx + dy * dy + dz * dz) / 39.37f;
 
-                        OverlayRenderer.DrawPlayer(
-                            overlay, p.HeadPos, viewMatrix,
-                            color, Settings.DotRadius, Settings.Marker,
-                            p.Name, p.Health, dist);
+                        // Marcador só aparece quando o player está longe
+                        if (dist >= Settings.MarkerHideDistanceM)
+                        {
+                            OverlayRenderer.DrawPlayer(
+                                overlay, p.HeadPos, viewMatrix,
+                                color, Settings.DotRadius, Settings.Marker,
+                                p.Name, p.Health, dist);
+                        }
+
+                        // Skeleton sempre visível (quando habilitado)
+                        if (Settings.ShowSkeleton)
+                            OverlayRenderer.DrawSkeleton(overlay, p.Bones, viewMatrix, color);
                     }
+
+                    // Radar 2D
+                    if (Settings.ShowRadar)
+                        OverlayRenderer.DrawRadar(overlay, localPos, players, EntityReader.LocalTeam);
                 }
 
                 overlay.EndFrame();

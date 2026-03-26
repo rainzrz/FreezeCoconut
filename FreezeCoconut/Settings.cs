@@ -12,6 +12,15 @@ public static class Settings
     public static bool ShowHpBar    = true;
     public static bool ShowName     = false;
     public static bool ShowDistance  = false;
+    public static bool ShowSkeleton  = true;
+    public static bool ShowRadar     = true;
+
+    // Marcador some abaixo desta distância (em metros)
+    public static float MarkerHideDistanceM = 8f;
+
+    // Radar
+    public static float RadarSize   = 200f;  // tamanho do radar em pixels
+    public static float RadarScale  = 0.05f; // unidades de mapa → pixels
 
     // Marcador
     public static MarkerType Marker = MarkerType.Circle;
