@@ -27,8 +27,8 @@ public static class Settings
 
     // Range de visibilidade compartilhado (marcador + skeleton)
     // Aparecem apenas quando dist >= VisDistMinM && dist <= VisDistMaxM
-    public static int VisDistMinM = 5;
-    public static int VisDistMaxM = 40;
+    public static int VisDistMinM = 0;
+    public static int VisDistMaxM = 150;
     public static readonly int VisDistAbsMin = 0;
     public static readonly int VisDistAbsMax = 150;
 
