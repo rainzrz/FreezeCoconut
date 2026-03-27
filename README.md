@@ -41,6 +41,8 @@ FreezeCoconut é um overlay externo para Counter-Strike 2, desenvolvido em C# co
 | `ControlPanel` | Interface WinForms de controle e configuração |
 | `Settings` | Persistência de configurações do usuário |
 
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/38128387-f374-432d-b4dd-f1a3a476b7e9" />
+
 <br>
 
 ## <img src="https://api.iconify.design/lucide/zap.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Features
