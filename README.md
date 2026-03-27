@@ -5,14 +5,14 @@
   Overlay externo para CS2 desenvolvido em C# com Direct2D, leitura de memória via RPM e offsets atualizados automaticamente.
 </p>
 
-> **⚠️ Aviso:** Este projeto foi desenvolvido **exclusivamente para fins educacionais e de estudo**. O objetivo é aprender sobre leitura de memória de processos, renderização com Direct2D e arquitetura de overlays em C#. 
-
 <div align="center">
   <img src="https://img.shields.io/badge/Platform-Windows-10B981?style=for-the-badge&logo=windows&logoColor=white" alt="Windows" />
   <img src="https://img.shields.io/badge/Language-C%23-10B981?style=for-the-badge&logo=dotnet&logoColor=white" alt="C#" />
   <img src="https://img.shields.io/badge/Renderer-Direct2D-10B981?style=for-the-badge&logo=microsoft&logoColor=white" alt="Direct2D" />
   <img src="https://img.shields.io/badge/Game-CS2-10B981?style=for-the-badge&logo=steam&logoColor=white" alt="CS2" />
 </div>
+
+> **⚠️ Aviso:** Este projeto foi desenvolvido **exclusivamente para fins educacionais e de estudo**. O objetivo é aprender sobre leitura de memória de processos, renderização com Direct2D e arquitetura de overlays em C#. 
 
 <br>
 
