@@ -79,9 +79,26 @@ internal static class Program
         _panel?.AddLog(msg);
     }
 
+    static void LogCrash(string origem, Exception ex)
+    {
+        try
+        {
+            string path = System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "crash.log");
+            string msg = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {origem}\n{ex}\n\n";
+            System.IO.File.AppendAllText(path, msg);
+        }
+        catch { }
+    }
+
     [STAThread]
     static void Main()
     {
+        // Captura qualquer exceção não tratada e grava em crash.log antes de morrer.
+        AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+            LogCrash("UnhandledException", e.ExceptionObject as Exception ?? new Exception(e.ExceptionObject?.ToString()));
+        Application.ThreadException += (_, e) => LogCrash("ThreadException", e.Exception);
+        System.Threading.Tasks.TaskScheduler.UnobservedTaskException += (_, e) => { LogCrash("UnobservedTask", e.Exception); e.SetObserved(); };
+
         Application.EnableVisualStyles();
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 
@@ -138,6 +155,8 @@ internal static class Program
 
             while (!overlay.IsDisposed)
             {
+              try
+              {
                 // Re-sincroniza tamanho/posição a cada ~2s
                 if (syncCounter++ % 250 == 0)
                 {
@@ -216,6 +235,14 @@ internal static class Program
                 }
 
                 overlay.EndFrame();
+              }
+              catch (Exception ex)
+              {
+                  // Nunca deixa uma exceção transitória (SharpDX durante resize,
+                  // leitura de memória falha) matar o processo. Loga e continua.
+                  LogCrash("RenderLoop", ex);
+                  Thread.Sleep(50);
+              }
 
                 // Jitter aleatório no intervalo (6-12ms) para não ter frequência fixa
                 Thread.Sleep(6 + rng.Next(7));

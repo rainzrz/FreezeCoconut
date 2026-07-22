@@ -226,6 +226,8 @@ public static class OverlayRenderer
         void Line(int a, int b)
         {
             if (a >= bones.Length || b >= bones.Length) return;
+            // Pula bones marcados como inválidos (NaN) — desenha o resto do esqueleto
+            if (float.IsNaN(bones[a].X) || float.IsNaN(bones[b].X)) return;
             if (!WorldToScreen(bones[a], viewMatrix, overlay.ScreenW, overlay.ScreenH, out var sa)) return;
             if (!WorldToScreen(bones[b], viewMatrix, overlay.ScreenW, overlay.ScreenH, out var sb)) return;
             rt.DrawLine(sa, sb, brush, 1.2f);

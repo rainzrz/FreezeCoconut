@@ -194,16 +194,25 @@ public static class EntityReader
 
             int maxBone = 28;
             var bones = new Vector3[maxBone];
+            int validos = 0;
             for (int b = 0; b < maxBone; b++)
             {
                 // Cada bone = 32 bytes: X(4) Y(4) Z(4) + padding
                 long boneAddr = (long)boneArrayPtr + b * 32L;
                 Vector3 bonePos = prov.ReadVector3((IntPtr)boneAddr);
-                if (!float.IsFinite(bonePos.X) || MathF.Abs(bonePos.X) > 16384f)
-                    return null;
+                // Bone inválido: marca com NaN e segue. NÃO descarta o esqueleto inteiro
+                // (antes, um único bone ruim zerava todos os 28 -> esqueleto incompleto/ausente).
+                if (!float.IsFinite(bonePos.X) || !float.IsFinite(bonePos.Y) || !float.IsFinite(bonePos.Z)
+                    || MathF.Abs(bonePos.X) > 16384f || MathF.Abs(bonePos.Y) > 16384f || MathF.Abs(bonePos.Z) > 16384f)
+                {
+                    bones[b] = new Vector3(float.NaN, float.NaN, float.NaN);
+                    continue;
+                }
                 bones[b] = bonePos;
+                validos++;
             }
-            return bones;
+            // Se nenhum bone válido, não vale desenhar
+            return validos > 0 ? bones : null;
         }
         catch { return null; }
     }
