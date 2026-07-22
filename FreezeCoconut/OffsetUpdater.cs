@@ -8,13 +8,14 @@ public static class OffsetUpdater
 {
     private static readonly string[][] SOURCES = new[]
     {
-        new[] {
-            "https://raw.githubusercontent.com/the-anxiety-dev/CS2Offsets/main/offsets.json",
-            "https://raw.githubusercontent.com/the-anxiety-dev/CS2Offsets/main/client_dll.json"
-        },
+        // a2x/cs2-dumper costuma ser atualizado mais rápido após patches do CS2.
         new[] {
             "https://raw.githubusercontent.com/a2x/cs2-dumper/main/output/offsets.json",
             "https://raw.githubusercontent.com/a2x/cs2-dumper/main/output/client_dll.json"
+        },
+        new[] {
+            "https://raw.githubusercontent.com/the-anxiety-dev/CS2Offsets/main/offsets.json",
+            "https://raw.githubusercontent.com/the-anxiety-dev/CS2Offsets/main/client_dll.json"
         },
     };
     private static readonly string CacheDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "offsets_cache");
@@ -22,6 +23,10 @@ public static class OffsetUpdater
     private static readonly string ClientDllCache = Path.Combine(CacheDir, "client_dll.json");
 
     public static List<string> Logs = new List<string>();
+
+    // Sinaliza que Update() já rodou (offsets carregados de rede ou cache).
+    // O render thread espera isso antes de ler entidades, evitando race condition.
+    public static volatile bool Ready = false;
 
     // Offsets globais (defaults como fallback)
     public static long dwEntityList = 0x21CCEC8;
@@ -86,7 +91,17 @@ public static class OffsetUpdater
             if (offsetsJson != null)
                 updated |= ParseOffsets(offsetsJson);
             if (clientJson != null)
-                updated |= ParseClientDll(clientJson);
+            {
+                bool cls = ParseClientDll(clientJson);
+                updated |= cls;
+                L(cls
+                    ? $"Offsets de classe OK (m_iTeamNum={m_iTeamNum}, m_hPlayerPawn={m_hPlayerPawn}, m_pGameSceneNode={m_pGameSceneNode})"
+                    : "AVISO: offsets de classe NAO parseados - usando defaults (pode dar Players: 0)");
+            }
+            else
+            {
+                L("AVISO: client_dll.json indisponivel - offsets de classe usando defaults");
+            }
 
             if (!updated)
                 L("Falha ao atualizar offsets - usando defaults");
@@ -96,6 +111,7 @@ public static class OffsetUpdater
             L($"Erro: {ex.Message}");
         }
 
+        Ready = true;
         return updated;
     }
 

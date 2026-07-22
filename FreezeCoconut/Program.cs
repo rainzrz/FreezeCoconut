@@ -126,7 +126,13 @@ internal static class Program
             while (!overlay.IsReady && !overlay.IsDisposed)
                 Thread.Sleep(10);
 
+            // Espera os offsets carregarem antes de ler entidades.
+            // Sem isso, a primeira leitura usa os defaults antigos -> Players: 0 (race condition).
+            while (!OffsetUpdater.Ready && !overlay.IsDisposed)
+                Thread.Sleep(10);
+
             bool debuggedEntities = false;
+            int lastPlayerCount = -1;
             int syncCounter = 0;
             var rng = new Random();
 
@@ -144,7 +150,10 @@ internal static class Program
 
                         var pt = new System.Drawing.Point(0, 0);
                         ClientToScreen(hw, ref pt);
-                        overlay.SyncPosition(pt);
+                        // Ignora posição de janela minimizada/oculta (~ -32000),
+                        // senão o overlay some para fora da tela.
+                        if (pt.X > -30000 && pt.Y > -30000)
+                            overlay.SyncPosition(pt);
                     }
                 }
 
@@ -160,6 +169,13 @@ internal static class Program
                 {
                     Log($"Players: {players.Count} encontrado(s)");
                     debuggedEntities = true;
+                    lastPlayerCount = players.Count;
+                }
+                else if (players.Count != lastPlayerCount)
+                {
+                    // Re-loga quando a contagem muda (ex.: entrou numa partida depois de abrir o overlay)
+                    Log($"Players: {players.Count} encontrado(s)");
+                    lastPlayerCount = players.Count;
                 }
 
                 overlay.BeginFrame();
@@ -213,8 +229,15 @@ internal static class Program
             {
                 var pt = new System.Drawing.Point(0, 0);
                 ClientToScreen(csHwnd, ref pt);
-                overlay.Location = pt;
-                Log($"CS2 encontrado em ({pt.X},{pt.Y})");
+                if (pt.X > -30000 && pt.Y > -30000)
+                {
+                    overlay.Location = pt;
+                    Log($"CS2 encontrado em ({pt.X},{pt.Y})");
+                }
+                else
+                {
+                    Log($"CS2 minimizado ({pt.X},{pt.Y}) - restaure a janela do jogo");
+                }
             }
             else
             {

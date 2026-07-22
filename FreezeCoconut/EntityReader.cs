@@ -85,7 +85,12 @@ public static class EntityReader
         IntPtr clientBase = prov.ClientBase;
 
         IntPtr entityList = prov.ReadPtr((IntPtr)((long)clientBase + OFF_ENTITY_LIST));
-        if (entityList == IntPtr.Zero) return players;
+        if (entityList == IntPtr.Zero)
+        {
+            if (logOnce)
+                LogCallback?.Invoke($"FALHA: entityList NULO em clientBase(0x{(long)clientBase:X})+dwEntityList(0x{OFF_ENTITY_LIST:X}) -> dwEntityList provavelmente errado");
+            return players;
+        }
 
         // Lê time e posição do jogador local
         IntPtr myCtrl = prov.ReadPtr((IntPtr)((long)clientBase + OFF_LOCAL_PLAYER_CTRL));
@@ -107,37 +112,40 @@ public static class EntityReader
         }
 
         if (logOnce)
-            LogCallback?.Invoke($"entityList: 0x{entityList:X}, localCtrl: 0x{myCtrl:X}");
+            LogCallback?.Invoke($"entityList: 0x{entityList:X}, localCtrl: 0x{myCtrl:X}, LocalTeam={LocalTeam}");
+
+        // Diagnóstico: conta em qual etapa cada slot é descartado
+        int cNullCtrl = 0, cTeam = 0, cPawnH = 0, cNullPawn = 0, cSceneNode = 0, cPos = 0, cDead = 0, cOk = 0;
 
         for (int i = 1; i < SCAN_LIMIT; i++)
         {
             try
             {
                 IntPtr controller = GetEntityByIndex(prov, entityList, i);
-                if (controller == IntPtr.Zero) continue;
+                if (controller == IntPtr.Zero) { cNullCtrl++; continue; }
                 long ca = (long)controller;
-                if (ca < 0x10000L) continue;
+                if (ca < 0x10000L) { cNullCtrl++; continue; }
 
                 int team = prov.ReadInt32((IntPtr)(ca + OFF_TEAM_NUM)) & 0xFF;
-                if (team != 2 && team != 3) continue;
+                if (team != 2 && team != 3) { cTeam++; continue; }
 
                 int hPawn = prov.ReadInt32((IntPtr)(ca + OFF_PLAYER_PAWN));
-                if (hPawn == -1 || hPawn == 0) continue;
+                if (hPawn == -1 || hPawn == 0) { cPawnH++; continue; }
 
                 IntPtr pawn = GetEntityByIndex(prov, entityList, hPawn & 0x7FFF);
-                if (pawn == IntPtr.Zero) continue;
+                if (pawn == IntPtr.Zero) { cNullPawn++; continue; }
                 long pa = (long)pawn;
-                if (pa < 0x10000L) continue;
+                if (pa < 0x10000L) { cNullPawn++; continue; }
 
                 IntPtr sceneNode = prov.ReadPtr((IntPtr)(pa + OFF_SCENE_NODE));
-                if (sceneNode == IntPtr.Zero) continue;
+                if (sceneNode == IntPtr.Zero) { cSceneNode++; continue; }
                 long sna = (long)sceneNode;
-                if (sna < 0x10000L) continue;
+                if (sna < 0x10000L) { cSceneNode++; continue; }
 
                 Vector3 pos = prov.ReadVector3((IntPtr)(sna + OFF_ABS_ORIGIN));
-                if (!float.IsFinite(pos.X) || !float.IsFinite(pos.Y) || !float.IsFinite(pos.Z)) continue;
-                if (MathF.Abs(pos.X) > 16384f || MathF.Abs(pos.Y) > 16384f || MathF.Abs(pos.Z) > 16384f) continue;
-                if (pos.X == 0f && pos.Y == 0f && pos.Z == 0f) continue;
+                if (!float.IsFinite(pos.X) || !float.IsFinite(pos.Y) || !float.IsFinite(pos.Z)) { cPos++; continue; }
+                if (MathF.Abs(pos.X) > 16384f || MathF.Abs(pos.Y) > 16384f || MathF.Abs(pos.Z) > 16384f) { cPos++; continue; }
+                if (pos.X == 0f && pos.Y == 0f && pos.Z == 0f) { cPos++; continue; }
 
                 string name = prov.ReadString((IntPtr)(ca + OFF_PLAYER_NAME));
                 bool alive = prov.ReadBool((IntPtr)(ca + OFF_PAWN_IS_ALIVE));
@@ -150,7 +158,7 @@ public static class EntityReader
                     else pawnHp = alive ? 100 : 0;
                 }
 
-                if (!alive) continue;
+                if (!alive) { cDead++; continue; }
 
                 if (name.Length == 0)
                     name = team == 3 ? "CT" : "T";
@@ -158,12 +166,16 @@ public static class EntityReader
                 var info = new PlayerInfo(name, pos, pawnHp, team);
                 info.Bones = ReadBones(prov, sceneNode);
                 players.Add(info);
+                cOk++;
             }
             catch { }
         }
 
         if (logOnce)
+        {
+            LogCallback?.Invoke($"DIAG rejeicoes -> semCtrl:{cNullCtrl} timeInvalido:{cTeam} semPawnH:{cPawnH} semPawn:{cNullPawn} semSceneNode:{cSceneNode} posInvalida:{cPos} morto:{cDead} OK:{cOk}");
             LogCallback?.Invoke($"Players: {players.Count} encontrado(s)");
+        }
 
         return players;
     }
