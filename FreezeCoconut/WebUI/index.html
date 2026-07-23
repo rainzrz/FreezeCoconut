@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreezeCoconut</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient"></div>
+
+  <main class="panel">
+    <!-- ── HERO ── -->
+    <header class="hero">
+      <div class="chip">
+        <span class="dot dot-live"></span>
+        <span>ESP ATIVO · CS2 OVERLAY</span>
+      </div>
+      <h1 class="title">
+        <span class="w-light">Domine cada</span>
+        <span class="w-black">frame</span>
+        <span class="w-dim">do jogo</span>
+      </h1>
+      <p class="subtitle">
+        Configure o overlay em tempo real. Cada ajuste reflete instantaneamente sobre o CS2.
+      </p>
+      <div class="cta-row">
+        <button class="btn btn-primary" data-hotkey>F5 · Alternar overlay</button>
+        <div class="btn btn-ghost">F6 · Fechar</div>
+      </div>
+    </header>
+
+    <!-- ── VISIBILIDADE ── -->
+    <section class="card" data-collapsible>
+      <div class="card-head">
+        <span class="card-icon">◈</span>
+        <span class="card-title">Visibilidade</span>
+        <span class="card-arrow">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="toggle-row" data-key="ShowOverlay"><span>Overlay</span><span class="switch"></span></div>
+        <div class="toggle-row" data-key="ShowEnemies"><span>Inimigos</span><span class="switch"></span></div>
+        <div class="toggle-row" data-key="ShowAllies"><span>Aliados</span><span class="switch"></span></div>
+      </div>
+    </section>
+
+    <!-- ── INFORMAÇÕES ── -->
+    <section class="card" data-collapsible>
+      <div class="card-head">
+        <span class="card-icon">◉</span>
+        <span class="card-title">Informações</span>
+        <span class="card-arrow">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="toggle-row" data-key="ShowMarker"><span>Marcador</span><span class="switch"></span></div>
+        <div class="toggle-row" data-key="ShowHpBar"><span>Barra de HP</span><span class="switch"></span></div>
+        <div class="toggle-row" data-key="ShowName"><span>Nome</span><span class="switch"></span></div>
+        <div class="toggle-row" data-key="ShowDistance"><span>Distância</span><span class="switch"></span></div>
+        <div class="toggle-row" data-key="ShowSkeleton"><span>Skeleton</span><span class="switch"></span></div>
+      </div>
+    </section>
+
+    <!-- ── APARÊNCIA ── -->
+    <section class="card" data-collapsible>
+      <div class="card-head">
+        <span class="card-icon">✦</span>
+        <span class="card-title">Aparência</span>
+        <span class="card-arrow">▾</span>
+      </div>
+      <div class="card-body appearance">
+        <label class="eyebrow">MARCADOR</label>
+        <div class="segmented" data-key="Marker" id="markerSeg"></div>
+
+        <div class="slider-head">
+          <label class="eyebrow">TAMANHO</label>
+          <span class="slider-val" id="dotRadiusVal">6px</span>
+        </div>
+        <input type="range" class="slider" data-key="DotRadius" id="dotRadius" step="1">
+
+        <div class="slider-head">
+          <label class="eyebrow">OPACIDADE</label>
+          <span class="slider-val" id="opacityVal">85%</span>
+        </div>
+        <input type="range" class="slider" data-key="Opacity" id="opacity" step="0.01">
+
+        <div class="slider-head">
+          <label class="eyebrow">DISTÂNCIA MÁX</label>
+          <span class="slider-val" id="visDistVal">150m</span>
+        </div>
+        <input type="range" class="slider" data-key="VisDistMax" id="visDist" step="1">
+
+        <label class="eyebrow" style="margin-top:16px">COR DOS INIMIGOS</label>
+        <div class="swatches" data-key="EnemyColorIndex" id="enemySwatches"></div>
+      </div>
+    </section>
+
+    <!-- ── LOG ── -->
+    <section class="card" data-collapsible>
+      <div class="card-head">
+        <span class="card-icon">≡</span>
+        <span class="card-title">Log</span>
+        <span class="card-arrow">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="log" id="log"></div>
+      </div>
+    </section>
+
+    <footer class="foot">ESC fechar · arraste o topo para mover</footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

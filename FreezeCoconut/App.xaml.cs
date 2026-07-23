@@ -8,7 +8,6 @@ using FreezeCoconut.Memory;
 using FreezeCoconut.Rendering;
 using FreezeCoconut.Services;
 using FreezeCoconut.State;
-using FreezeCoconut.ViewModels;
 using FreezeCoconut.Views;
 
 namespace FreezeCoconut;
@@ -40,9 +39,8 @@ public partial class App : Application
         _store = new SettingsStore();
         var settings = _store.Load();
 
-        // ── ViewModel + painel WPF ──
-        var vm = new ControlPanelViewModel(settings);
-        _panel = new ControlPanelWindow(vm);
+        // ── Painel web (WebView2) ──
+        _panel = new ControlPanelWindow(settings);
 
         // ── Memória / leitura ──
         var provider = new RpmProvider();
@@ -50,7 +48,7 @@ public partial class App : Application
         var reader = new EntityReader();
         _polling = new GamePollingService(memory, reader)
         {
-            Log = msg => vm.AddLog(msg)
+            Log = Log
         };
 
         // ── Atualiza offsets em background ──
@@ -59,7 +57,7 @@ public partial class App : Application
             OffsetUpdater.Update();
             Dispatcher.Invoke(() =>
             {
-                foreach (var m in OffsetUpdater.Logs) vm.AddLog(m);
+                foreach (var m in OffsetUpdater.Logs) Log(m);
             });
         });
 
@@ -71,7 +69,7 @@ public partial class App : Application
             sw = rect.Width;
             sh = rect.Height;
         }
-        vm.AddLog($"Resolucao: {sw}x{sh}");
+        Log($"Resolucao: {sw}x{sh}");
 
         // ── Overlay (janela WinForms Direct2D) + cena + host ──
         _overlay = new OverlayWindow(sw, sh);
@@ -79,14 +77,21 @@ public partial class App : Application
         var scene = new EspScene();
         _host = new OverlayHost(_overlay, scene, _polling, settings);
 
-        _overlay.Shown += (_, _) => OnOverlayShown(csHwnd, vm);
+        _overlay.Shown += (_, _) => OnOverlayShown(csHwnd);
 
         // Mostra o overlay (cria o handle → inicia Direct2D e hotkeys)
         _overlay.Show();
         _panel.Show();
     }
 
-    private void OnOverlayShown(IntPtr csHwnd, ControlPanelViewModel vm)
+    /// <summary>Empurra uma linha de log para o painel web (thread-safe).</summary>
+    private void Log(string msg)
+    {
+        if (Dispatcher.CheckAccess()) _panel?.PushLog(msg);
+        else Dispatcher.BeginInvoke(() => _panel?.PushLog(msg));
+    }
+
+    private void OnOverlayShown(IntPtr csHwnd)
     {
         if (csHwnd != IntPtr.Zero)
         {
@@ -95,20 +100,20 @@ public partial class App : Application
             if (pt.X > -30000 && pt.Y > -30000)
             {
                 _overlay.Location = pt;
-                vm.AddLog($"CS2 encontrado em ({pt.X},{pt.Y})");
+                Log($"CS2 encontrado em ({pt.X},{pt.Y})");
             }
             else
             {
-                vm.AddLog($"CS2 minimizado ({pt.X},{pt.Y}) - restaure a janela do jogo");
+                Log($"CS2 minimizado ({pt.X},{pt.Y}) - restaure a janela do jogo");
             }
         }
         else
         {
-            vm.AddLog("CS2 nao encontrado");
+            Log("CS2 nao encontrado");
         }
 
-        if (!_polling.Attach()) vm.AddLog("Sem jogo — modo dummy");
-        else vm.AddLog("Conectado ao CS2");
+        if (!_polling.Attach()) Log("Sem jogo — modo dummy");
+        else Log("Conectado ao CS2");
 
         _host.Start();
 
