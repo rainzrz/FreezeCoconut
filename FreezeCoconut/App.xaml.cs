@@ -79,6 +79,9 @@ public partial class App : Application
 
         _overlay.Shown += (_, _) => OnOverlayShown(csHwnd);
 
+        // Fechar o painel encerra TUDO (overlay + processo). OnExit faz a limpeza.
+        _panel.Closed += (_, _) => Shutdown();
+
         // Mostra o overlay (cria o handle → inicia Direct2D e hotkeys)
         _overlay.Show();
         _panel.Show();
@@ -135,8 +138,16 @@ public partial class App : Application
         _host?.Stop();
         _polling?.Detach();
         _store?.SaveNow();
+        // Fecha e libera a janela do overlay (Form WinForms: unregistra hotkeys,
+        // libera o handle e os recursos Direct2D).
+        try { _overlay?.Close(); } catch { }
         try { _overlay?.Dispose(); } catch { }
         base.OnExit(e);
+
+        // Backstop: garante que o processo morra mesmo que a Form WinForms
+        // (overlay) mantenha algum contexto/pump vivo. Sem isso, o overlay
+        // continuava exibido após fechar o painel.
+        Environment.Exit(0);
     }
 
     private void InstallCrashHandlers()
