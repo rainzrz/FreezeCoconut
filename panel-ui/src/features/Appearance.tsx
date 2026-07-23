@@ -55,23 +55,70 @@ export function Appearance({ bridge }: { bridge: Bridge }) {
           </label>
           <div className="flex flex-wrap gap-2">
             {meta.colorPresets.map((c, i) => (
-              <button
+              <Swatch
                 key={c.name}
-                type="button"
-                title={c.name}
+                c={c}
+                active={settings.EnemyColorIndex === i}
                 onClick={() => set("EnemyColorIndex", i)}
-                className={cn(
-                  "h-7 w-7 rounded-lg border-2 transition-transform hover:scale-110",
-                  settings.EnemyColorIndex === i
-                    ? "border-white shadow-[0_0_0_3px_rgba(255,255,255,0.15)]"
-                    : "border-transparent",
-                )}
-                style={{ background: `rgb(${c.r * 255},${c.g * 255},${c.b * 255})` }}
               />
             ))}
           </div>
         </div>
+
+        {/* ── Box (só quando ativo) ── */}
+        {settings.ShowBox && (
+          <>
+            <div>
+              <label className="mb-2 block text-[10.5px] font-semibold uppercase tracking-wide text-txt-mid">
+                Estilo do box
+              </label>
+              <SegmentedControl
+                options={meta.boxStyleNames}
+                value={settings.BoxStyle}
+                onChange={(i) => set("BoxStyle", i)}
+              />
+            </div>
+            <div>
+              <label className="mb-2 block text-[10.5px] font-semibold uppercase tracking-wide text-txt-mid">
+                Cor do box
+              </label>
+              <div className="flex flex-wrap gap-2">
+                {meta.colorPresets.map((c, i) => (
+                  <Swatch
+                    key={c.name}
+                    c={c}
+                    active={settings.BoxColorIndex === i}
+                    onClick={() => set("BoxColorIndex", i)}
+                  />
+                ))}
+              </div>
+            </div>
+          </>
+        )}
       </CardBody>
     </Card>
+  );
+}
+
+function Swatch({
+  c,
+  active,
+  onClick,
+}: {
+  c: { name: string; r: number; g: number; b: number };
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      title={c.name}
+      onClick={onClick}
+      className={cn(
+        "h-7 w-7 rounded-lg border-2 transition-transform hover:scale-110",
+        active ? "border-white shadow-[0_0_0_3px_rgba(255,255,255,0.15)]" : "border-transparent",
+      )}
+      style={{ background: `rgb(${c.r * 255},${c.g * 255},${c.b * 255})` }}
+    />
   );
 }

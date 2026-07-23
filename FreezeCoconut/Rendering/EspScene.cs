@@ -32,6 +32,9 @@ public sealed class EspScene : IOverlayScene
             bool inRange = dist >= settings.VisDistMin && dist <= settings.VisDistMax;
             if (!inRange) continue;
 
+            if (settings.ShowBox)
+                DrawBox(overlay, p, settings.BoxColor, settings.BoxStyle, snapshot.ViewMatrix);
+
             if (settings.ShowMarker)
                 DrawPlayer(overlay, p, color, settings, dist, snapshot.ViewMatrix);
 
@@ -92,6 +95,70 @@ public sealed class EspScene : IOverlayScene
             rt.DrawText($"{dist:F0}m", res.TextFormat, rect,
                 res.Brush(new RawColor4(0.7f, 0.7f, 0.7f, s.Opacity * 0.8f)));
         }
+    }
+
+    private void DrawBox(OverlayWindow overlay, PlayerSnapshot p, RawColor4 color, BoxStyle style, Matrix4x4 view)
+    {
+        // Base = pés (origin), topo = cabeça + folga. Projeta ambos.
+        var feet = p.Origin;
+        var head = new Vector3(p.Origin.X, p.Origin.Y, p.HeadPos.Z + 12f);
+        if (!MathUtil.WorldToScreen(feet, view, overlay.ScreenW, overlay.ScreenH, out var sFeet)) return;
+        if (!MathUtil.WorldToScreen(head, view, overlay.ScreenW, overlay.ScreenH, out var sHead)) return;
+
+        float height = MathF.Abs(sFeet.Y - sHead.Y);
+        if (height < 2f) return;
+        float width = height * 0.42f; // proporção humanoide aproximada
+        float top = MathF.Min(sHead.Y, sFeet.Y);
+        float cx = (sHead.X + sFeet.X) / 2f;
+        float left = cx - width / 2f;
+        float right = cx + width / 2f;
+        float bottom = top + height;
+
+        var rt = overlay.RenderTarget;
+        var res = overlay.Resources;
+        var brush = res.Brush(color);
+        var outline = res.Brush(new RawColor4(0f, 0f, 0f, 0.85f));
+        var rect = new RawRectangleF(left, top, right, bottom);
+
+        switch (style)
+        {
+            case BoxStyle.Filled:
+                var fill = res.Brush(new RawColor4(color.R, color.G, color.B, 0.22f));
+                rt.FillRectangle(rect, fill);
+                rt.DrawRectangle(rect, outline, 2.5f);
+                rt.DrawRectangle(rect, brush, 1.2f);
+                break;
+
+            case BoxStyle.Corners:
+                float len = MathF.Max(width * 0.28f, 4f);
+                // outline preto por baixo + cor por cima, nos 4 cantos
+                DrawCorners(rt, left, top, right, bottom, len, outline, 3f);
+                DrawCorners(rt, left, top, right, bottom, len, brush, 1.4f);
+                break;
+
+            case BoxStyle.Outline:
+            default:
+                rt.DrawRectangle(rect, outline, 2.5f);
+                rt.DrawRectangle(rect, brush, 1.2f);
+                break;
+        }
+    }
+
+    private static void DrawCorners(WindowRenderTarget rt, float l, float t, float r, float b,
+        float len, SolidColorBrush brush, float thick)
+    {
+        // Superior-esquerdo
+        rt.DrawLine(new RawVector2(l, t), new RawVector2(l + len, t), brush, thick);
+        rt.DrawLine(new RawVector2(l, t), new RawVector2(l, t + len), brush, thick);
+        // Superior-direito
+        rt.DrawLine(new RawVector2(r, t), new RawVector2(r - len, t), brush, thick);
+        rt.DrawLine(new RawVector2(r, t), new RawVector2(r, t + len), brush, thick);
+        // Inferior-esquerdo
+        rt.DrawLine(new RawVector2(l, b), new RawVector2(l + len, b), brush, thick);
+        rt.DrawLine(new RawVector2(l, b), new RawVector2(l, b - len), brush, thick);
+        // Inferior-direito
+        rt.DrawLine(new RawVector2(r, b), new RawVector2(r - len, b), brush, thick);
+        rt.DrawLine(new RawVector2(r, b), new RawVector2(r, b - len), brush, thick);
     }
 
     private void DrawMarker(WindowRenderTarget rt, D2DResources res, RawVector2 pos,

@@ -13,6 +13,7 @@ export function Info({ bridge }: { bridge: Bridge }) {
         <ToggleRow label="Nome" checked={settings.ShowName} onChange={(v) => set("ShowName", v)} />
         <ToggleRow label="Distância" checked={settings.ShowDistance} onChange={(v) => set("ShowDistance", v)} />
         <ToggleRow label="Skeleton" checked={settings.ShowSkeleton} onChange={(v) => set("ShowSkeleton", v)} />
+        <ToggleRow label="Box" checked={settings.ShowBox} onChange={(v) => set("ShowBox", v)} />
       </CardBody>
     </Card>
   );

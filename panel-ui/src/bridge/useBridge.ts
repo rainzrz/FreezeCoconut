@@ -18,10 +18,14 @@ export interface Settings {
   AllyColorIndex: number;
   SkeletonColorIndex: number;
   AccentColor: string;
+  ShowBox: boolean;
+  BoxStyle: number;
+  BoxColorIndex: number;
 }
 
 export interface Meta {
   markerNames: string[];
+  boxStyleNames: string[];
   colorPresets: { name: string; r: number; g: number; b: number }[];
   limits: {
     DotRadiusMin: number; DotRadiusMax: number;
@@ -36,10 +40,12 @@ const DEFAULT_SETTINGS: Settings = {
   Marker: 0, DotRadius: 6, Opacity: 0.85, VisDistMax: 150,
   EnemyColorIndex: 0, AllyColorIndex: 1, SkeletonColorIndex: 0,
   AccentColor: "#FF4FD8",
+  ShowBox: false, BoxStyle: 0, BoxColorIndex: 2,
 };
 
 const DEFAULT_META: Meta = {
   markerNames: ["Círculo", "Cruz", "Losango", "Quadrado"],
+  boxStyleNames: ["Contorno", "Preenchido", "Cantos"],
   colorPresets: [
     { name: "Vermelho", r: 1, g: 0.3, b: 0.3 },
     { name: "Verde", r: 0.3, g: 1, b: 0.4 },

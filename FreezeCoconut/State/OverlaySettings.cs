@@ -4,6 +4,7 @@ using SharpDX.Mathematics.Interop;
 namespace FreezeCoconut.State;
 
 public enum MarkerType { Circle, Cross, Diamond, Square }
+public enum BoxStyle { Outline, Filled, Corners }
 
 /// <summary>
 /// Estado observável do overlay — substitui a antiga classe estática Settings.
@@ -35,6 +36,19 @@ public sealed class OverlaySettings : ObservableObject
     // ── Marcador ──
     private MarkerType _marker = MarkerType.Circle;
     public MarkerType Marker { get => _marker; set => SetField(ref _marker, value); }
+
+    // ── Box (contorno do jogador em 2D) ──
+    private bool _showBox;
+    private BoxStyle _boxStyle = BoxStyle.Outline;
+    private int _boxColorIndex = 2; // Ciano
+    public bool ShowBox { get => _showBox; set => SetField(ref _showBox, value); }
+    public BoxStyle BoxStyle { get => _boxStyle; set => SetField(ref _boxStyle, value); }
+    public int BoxColorIndex
+    {
+        get => _boxColorIndex;
+        set { if (SetField(ref _boxColorIndex, value)) OnPropertyChanged(nameof(BoxColor)); }
+    }
+    [JsonIgnore] public RawColor4 BoxColor => Resolve(_boxColorIndex);
 
     // ── Cor de acento da UI do painel (não afeta o render Direct2D) ──
     private string _accentColor = "#FF4FD8";

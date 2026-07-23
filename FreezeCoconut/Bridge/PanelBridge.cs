@@ -75,6 +75,9 @@ public sealed class PanelBridge
                 case "AllyColorIndex":     _settings.AllyColorIndex     = value.GetInt32(); break;
                 case "SkeletonColorIndex": _settings.SkeletonColorIndex = value.GetInt32(); break;
                 case "AccentColor":        _settings.AccentColor        = value.GetString() ?? "#FF4FD8"; break;
+                case "ShowBox":            _settings.ShowBox            = value.GetBoolean(); break;
+                case "BoxStyle":           _settings.BoxStyle           = (BoxStyle)value.GetInt32(); break;
+                case "BoxColorIndex":      _settings.BoxColorIndex      = value.GetInt32(); break;
                 // chaves desconhecidas são ignoradas (allowlist)
             }
         }
@@ -110,6 +113,9 @@ public sealed class PanelBridge
         "AllyColorIndex"     => _settings.AllyColorIndex,
         "SkeletonColorIndex" => _settings.SkeletonColorIndex,
         "AccentColor"        => _settings.AccentColor,
+        "ShowBox"            => _settings.ShowBox,
+        "BoxStyle"           => (int)_settings.BoxStyle,
+        "BoxColorIndex"      => _settings.BoxColorIndex,
         _ => null
     };
 
@@ -123,13 +129,15 @@ public sealed class PanelBridge
             Marker = (int)_settings.Marker,
             _settings.DotRadius, _settings.Opacity, _settings.VisDistMax,
             _settings.EnemyColorIndex, _settings.AllyColorIndex, _settings.SkeletonColorIndex,
-            _settings.AccentColor
+            _settings.AccentColor,
+            _settings.ShowBox, BoxStyle = (int)_settings.BoxStyle, _settings.BoxColorIndex
         };
 
         var colorPresets = Array.ConvertAll(ColorPresets.All, c => new { name = c.Name, r = c.R, g = c.G, b = c.B });
         var meta = new
         {
             markerNames = new[] { "Círculo", "Cruz", "Losango", "Quadrado" },
+            boxStyleNames = new[] { "Contorno", "Preenchido", "Cantos" },
             colorPresets,
             limits = new
             {
