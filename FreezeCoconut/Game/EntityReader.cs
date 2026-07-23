@@ -29,13 +29,14 @@ public sealed class EntityReader
     private static int OFF_PAWN_IS_ALIVE => OffsetUpdater.m_bPawnIsAlive;
     private static int OFF_PAWN_HEALTH   => OffsetUpdater.m_iPawnHealth;
 
-    // Índices de bones do CS2 (modelo padrão)
+    // Índices de bones do modelo de jogador do CS2 (game_bones padrão)
     public static class BoneIndex
     {
         public const int Head = 6, Neck = 5, SpineTop = 4, SpineMid = 2, Pelvis = 0;
-        public const int ShoulderL = 8, ShoulderR = 13, ElbowL = 9, ElbowR = 14;
-        public const int HandL = 11, HandR = 16;
-        public const int HipL = 22, HipR = 25, KneeL = 23, KneeR = 26, FootL = 24, FootR = 27;
+        public const int ShoulderL = 8,  ElbowL = 9,  HandL = 10;
+        public const int ShoulderR = 13, ElbowR = 14, HandR = 15;
+        public const int HipL = 25, KneeL = 26, FootL = 27;
+        public const int HipR = 22, KneeR = 23, FootR = 24;
     }
 
     public int LocalTeam { get; private set; }
@@ -168,13 +169,22 @@ public sealed class EntityReader
 
             const int maxBone = 28;
             var bones = new Vector3[maxBone];
+
+            static bool Bad(Vector3 p) =>
+                !float.IsFinite(p.X) || !float.IsFinite(p.Y) || !float.IsFinite(p.Z)
+                || MathF.Abs(p.X) > 16384f || MathF.Abs(p.Y) > 16384f || MathF.Abs(p.Z) > 16384f
+                || (p.X == 0f && p.Y == 0f && p.Z == 0f); // bone na origem = inválido (linhas fantasma)
+
+            // Referência: pelvis (bone 0). Bones muito distantes dele são lixo.
+            Vector3 pelvis = prov.ReadVector3((IntPtr)((long)boneArrayPtr + BoneIndex.Pelvis * 32L));
+            bool hasPelvis = !Bad(pelvis);
+
             int validos = 0;
             for (int b = 0; b < maxBone; b++)
             {
-                long boneAddr = (long)boneArrayPtr + b * 32L;
-                Vector3 bonePos = prov.ReadVector3((IntPtr)boneAddr);
-                if (!float.IsFinite(bonePos.X) || !float.IsFinite(bonePos.Y) || !float.IsFinite(bonePos.Z)
-                    || MathF.Abs(bonePos.X) > 16384f || MathF.Abs(bonePos.Y) > 16384f || MathF.Abs(bonePos.Z) > 16384f)
+                Vector3 bonePos = prov.ReadVector3((IntPtr)((long)boneArrayPtr + b * 32L));
+                // Um jogador cabe em ~150 unidades; bone a >200u do pelvis é inválido
+                if (Bad(bonePos) || (hasPelvis && Vector3.Distance(bonePos, pelvis) > 200f))
                 {
                     bones[b] = new Vector3(float.NaN, float.NaN, float.NaN);
                     continue;
