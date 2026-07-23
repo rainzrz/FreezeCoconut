@@ -4,6 +4,8 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 
+namespace FreezeCoconut.Game;
+
 public static class OffsetUpdater
 {
     private static readonly string[][] SOURCES = new[]
@@ -22,10 +24,9 @@ public static class OffsetUpdater
     private static readonly string OffsetsCache = Path.Combine(CacheDir, "offsets.json");
     private static readonly string ClientDllCache = Path.Combine(CacheDir, "client_dll.json");
 
-    public static List<string> Logs = new List<string>();
+    public static List<string> Logs = new();
 
     // Sinaliza que Update() já rodou (offsets carregados de rede ou cache).
-    // O render thread espera isso antes de ler entidades, evitando race condition.
     public static volatile bool Ready = false;
 
     // Offsets globais (defaults como fallback)
@@ -44,8 +45,8 @@ public static class OffsetUpdater
     public static int m_bPawnIsAlive = 2324;
     public static int m_iPawnHealth = 2328;
     public static int m_hController = 5536;
-    public static int m_modelState  = 0x160; // CSkeletonInstance → m_modelState
-    public static int m_pBoneArray  = 0x80;  // m_modelState + 0x80 = bone array ptr
+    public static int m_modelState = 0x160;
+    public static int m_pBoneArray = 0x80;
 
     private static void L(string msg) => Logs.Add(msg);
 
@@ -60,8 +61,8 @@ public static class OffsetUpdater
             using var http = new HttpClient();
             http.Timeout = TimeSpan.FromSeconds(10);
 
-            string offsetsJson = null;
-            string clientJson = null;
+            string? offsetsJson = null;
+            string? clientJson = null;
 
             foreach (var source in SOURCES)
             {
@@ -71,7 +72,7 @@ public static class OffsetUpdater
                     clientJson = http.GetStringAsync(source[1]).Result;
                     File.WriteAllText(OffsetsCache, offsetsJson);
                     File.WriteAllText(ClientDllCache, clientJson);
-                    L($"Offsets baixados OK");
+                    L("Offsets baixados OK");
                     break;
                 }
                 catch

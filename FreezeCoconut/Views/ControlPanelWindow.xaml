@@ -1,0 +1,125 @@
+<Window
+    x:Class="FreezeCoconut.Views.ControlPanelWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ctl="clr-namespace:FreezeCoconut.Views.Controls"
+    Title="FreezeCoconut" Width="440" Height="640"
+    WindowStartupLocation="CenterScreen"
+    WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+    ResizeMode="CanMinimize" Topmost="True">
+
+    <Border Background="{StaticResource BgMain}" CornerRadius="16" BorderBrush="{StaticResource NeonBlue}" BorderThickness="1">
+        <Grid Margin="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ══════════ Title bar ══════════ -->
+            <Border Grid.Row="0" x:Name="TitleBar" Height="56" Background="Transparent">
+                <Grid Margin="18,0">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="FREEZE COCONUT" Foreground="{StaticResource TextWhite}"
+                                   FontFamily="Segoe UI Black" FontSize="16" FontWeight="Black"/>
+                        <TextBlock Text="CS2 OVERLAY  //  v2.0" Foreground="{StaticResource TextGray}"
+                                   FontFamily="Consolas" FontSize="10" Margin="1,2,0,0"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,6,0,0">
+                        <Button x:Name="BtnMin" Content="—" Style="{StaticResource WindowButton}"/>
+                        <Button x:Name="BtnClose" Content="✕" Style="{StaticResource WindowButton}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ══════════ Conteúdo rolável ══════════ -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="14,0,14,14">
+                <StackPanel>
+
+                    <!-- VISIBILIDADE -->
+                    <ctl:SectionCard Title="VISIBILIDADE" Icon="◈">
+                        <StackPanel>
+                            <ctl:ToggleRow Label="Overlay"  IsOn="{Binding Settings.ShowOverlay}"/>
+                            <ctl:ToggleRow Label="Inimigos" IsOn="{Binding Settings.ShowEnemies}"/>
+                            <ctl:ToggleRow Label="Aliados"  IsOn="{Binding Settings.ShowAllies}"/>
+                        </StackPanel>
+                    </ctl:SectionCard>
+
+                    <!-- INFORMAÇÕES -->
+                    <ctl:SectionCard Title="INFORMAÇÕES" Icon="◉">
+                        <StackPanel>
+                            <ctl:ToggleRow Label="Marcador"    IsOn="{Binding Settings.ShowMarker}"/>
+                            <ctl:ToggleRow Label="Barra de HP"  IsOn="{Binding Settings.ShowHpBar}"/>
+                            <ctl:ToggleRow Label="Nome"         IsOn="{Binding Settings.ShowName}"/>
+                            <ctl:ToggleRow Label="Distância"    IsOn="{Binding Settings.ShowDistance}"/>
+                            <ctl:ToggleRow Label="Skeleton"     IsOn="{Binding Settings.ShowSkeleton}"/>
+                        </StackPanel>
+                    </ctl:SectionCard>
+
+                    <!-- APARÊNCIA -->
+                    <ctl:SectionCard Title="APARÊNCIA" Icon="✦">
+                        <StackPanel Margin="10,4">
+                            <!-- Marcador -->
+                            <TextBlock Text="Marcador" Style="{StaticResource BodyText}" Margin="0,4"/>
+                            <ComboBox ItemsSource="{Binding MarkerNames}"
+                                      SelectedIndex="{Binding Settings.Marker, Converter={StaticResource EnumIndexConv}}"
+                                      Margin="0,0,0,10"/>
+
+                            <!-- Tamanho -->
+                            <DockPanel Margin="0,4">
+                                <TextBlock Text="Tamanho" Style="{StaticResource BodyText}" DockPanel.Dock="Left"/>
+                                <TextBlock Text="{Binding Settings.DotRadius, StringFormat={}{0:F0}}"
+                                           Foreground="{StaticResource NeonBlue}" FontFamily="Consolas"
+                                           DockPanel.Dock="Right"/>
+                            </DockPanel>
+                            <Slider Style="{StaticResource NeonSlider}"
+                                    Minimum="{Binding Settings.DotRadiusMin}" Maximum="{Binding Settings.DotRadiusMax}"
+                                    Value="{Binding Settings.DotRadius}" Margin="0,0,0,10"/>
+
+                            <!-- Opacidade -->
+                            <DockPanel Margin="0,4">
+                                <TextBlock Text="Opacidade" Style="{StaticResource BodyText}" DockPanel.Dock="Left"/>
+                                <TextBlock Text="{Binding Settings.Opacity, StringFormat={}{0:P0}}"
+                                           Foreground="{StaticResource NeonBlue}" FontFamily="Consolas"
+                                           DockPanel.Dock="Right"/>
+                            </DockPanel>
+                            <Slider Style="{StaticResource NeonSlider}"
+                                    Minimum="{Binding Settings.OpacityMin}" Maximum="{Binding Settings.OpacityMax}"
+                                    Value="{Binding Settings.Opacity}" Margin="0,0,0,10"/>
+
+                            <!-- Range de distância -->
+                            <DockPanel Margin="0,4">
+                                <TextBlock Text="Dist. máx (m)" Style="{StaticResource BodyText}" DockPanel.Dock="Left"/>
+                                <TextBlock Text="{Binding Settings.VisDistMax}"
+                                           Foreground="{StaticResource NeonBlue}" FontFamily="Consolas"
+                                           DockPanel.Dock="Right"/>
+                            </DockPanel>
+                            <Slider Style="{StaticResource NeonSlider}"
+                                    Minimum="{Binding Settings.VisDistAbsMin}" Maximum="{Binding Settings.VisDistAbsMax}"
+                                    Value="{Binding Settings.VisDistMax}"/>
+                        </StackPanel>
+                    </ctl:SectionCard>
+
+                    <!-- LOG -->
+                    <ctl:SectionCard Title="LOG" Icon="≡">
+                        <Border Background="{StaticResource BgRow}" CornerRadius="6" Height="140" Margin="10,4">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+                                <ItemsControl ItemsSource="{Binding Log}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" Foreground="{StaticResource TextGray}"
+                                                       FontFamily="Consolas" FontSize="11" TextWrapping="Wrap"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Border>
+                    </ctl:SectionCard>
+
+                    <TextBlock Text="ESC · fechar   |   arraste o topo para mover"
+                               Foreground="{StaticResource TextGray}" FontFamily="Consolas" FontSize="10"
+                               HorizontalAlignment="Center" Margin="0,4"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>

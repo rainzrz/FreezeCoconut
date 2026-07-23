@@ -1,14 +1,25 @@
 using System;
 using System.Collections.Generic;
+using System.Numerics;
+using FreezeCoconut.Core;
+using FreezeCoconut.Memory;
 
-public static class EntityReader
+namespace FreezeCoconut.Game;
+
+/// <summary>
+/// Percorre a lista de entidades do CS2, resolve controller→pawn e produz
+/// PlayerSnapshot imutáveis. Não depende de configurações de UI.
+/// </summary>
+public sealed class EntityReader
 {
-    public static Action<string>? LogCallback;
+    public Action<string>? LogCallback;
 
-    // ── Offsets (atualizados automaticamente via OffsetUpdater) ──
+    private const int HEAD_OFFSET_Z   = 72;
+    private const int IDENTITY_STRIDE = 112;
+    private const int SCAN_LIMIT      = 1024;
+
     private static long OFF_ENTITY_LIST       => OffsetUpdater.dwEntityList;
     private static long OFF_LOCAL_PLAYER_CTRL => OffsetUpdater.dwLocalPlayerController;
-
     private static int OFF_TEAM_NUM      => OffsetUpdater.m_iTeamNum;
     private static int OFF_HEALTH        => OffsetUpdater.m_iHealth;
     private static int OFF_SCENE_NODE    => OffsetUpdater.m_pGameSceneNode;
@@ -17,52 +28,18 @@ public static class EntityReader
     private static int OFF_PLAYER_PAWN   => OffsetUpdater.m_hPlayerPawn;
     private static int OFF_PAWN_IS_ALIVE => OffsetUpdater.m_bPawnIsAlive;
     private static int OFF_PAWN_HEALTH   => OffsetUpdater.m_iPawnHealth;
-    private const int HEAD_OFFSET_Z      = 72;
-    private const int IDENTITY_STRIDE    = 112;
-    private const int SCAN_LIMIT         = 1024;
 
     // Índices de bones do CS2 (modelo padrão)
     public static class BoneIndex
     {
-        public const int Head      = 6;
-        public const int Neck      = 5;
-        public const int SpineTop  = 4;
-        public const int SpineMid  = 2;
-        public const int Pelvis    = 0;
-        public const int ShoulderL = 8;
-        public const int ShoulderR = 13;
-        public const int ElbowL    = 9;
-        public const int ElbowR    = 14;
-        public const int HandL     = 11;
-        public const int HandR     = 16;
-        public const int HipL      = 22;
-        public const int HipR      = 25;
-        public const int KneeL     = 23;
-        public const int KneeR     = 26;
-        public const int FootL     = 24;
-        public const int FootR     = 27;
+        public const int Head = 6, Neck = 5, SpineTop = 4, SpineMid = 2, Pelvis = 0;
+        public const int ShoulderL = 8, ShoulderR = 13, ElbowL = 9, ElbowR = 14;
+        public const int HandL = 11, HandR = 16;
+        public const int HipL = 22, HipR = 25, KneeL = 23, KneeR = 26, FootL = 24, FootR = 27;
     }
 
-    public class PlayerInfo
-    {
-        public string    Name;
-        public Vector3   Origin;
-        public Vector3   HeadPos;
-        public int       Health;
-        public int       Team;
-        public bool      IsAlive;
-        public Vector3[] Bones; // null se não foi possível ler
-
-        public PlayerInfo(string name, Vector3 origin, int health, int team)
-        {
-            Name    = name;
-            Origin  = origin;
-            HeadPos = new Vector3(origin.X, origin.Y, origin.Z + HEAD_OFFSET_Z);
-            Health  = health;
-            Team    = team;
-            IsAlive = health > 0;
-        }
-    }
+    public int LocalTeam { get; private set; }
+    public Vector3 LocalPlayerPos { get; private set; }
 
     private static IntPtr GetEntityByIndex(IDataProvider prov, IntPtr entityList, int index)
     {
@@ -76,12 +53,9 @@ public static class EntityReader
         return prov.ReadPtr((IntPtr)identityAddr);
     }
 
-    public static int LocalTeam { get; private set; }
-    public static Vector3 LocalPlayerPos { get; private set; }
-
-    public static List<PlayerInfo> ReadPlayers(IDataProvider prov, bool logOnce = false)
+    public List<PlayerSnapshot> ReadPlayers(IDataProvider prov, bool logOnce = false)
     {
-        var players = new List<PlayerInfo>();
+        var players = new List<PlayerSnapshot>();
         IntPtr clientBase = prov.ClientBase;
 
         IntPtr entityList = prov.ReadPtr((IntPtr)((long)clientBase + OFF_ENTITY_LIST));
@@ -114,7 +88,6 @@ public static class EntityReader
         if (logOnce)
             LogCallback?.Invoke($"entityList: 0x{entityList:X}, localCtrl: 0x{myCtrl:X}, LocalTeam={LocalTeam}");
 
-        // Diagnóstico: conta em qual etapa cada slot é descartado
         int cNullCtrl = 0, cTeam = 0, cPawnH = 0, cNullPawn = 0, cSceneNode = 0, cPos = 0, cDead = 0, cOk = 0;
 
         for (int i = 1; i < SCAN_LIMIT; i++)
@@ -163,9 +136,9 @@ public static class EntityReader
                 if (name.Length == 0)
                     name = team == 3 ? "CT" : "T";
 
-                var info = new PlayerInfo(name, pos, pawnHp, team);
-                info.Bones = ReadBones(prov, sceneNode);
-                players.Add(info);
+                var head = new Vector3(pos.X, pos.Y, pos.Z + HEAD_OFFSET_Z);
+                var bones = ReadBones(prov, sceneNode);
+                players.Add(new PlayerSnapshot(name, pos, head, pawnHp, team, alive, bones));
                 cOk++;
             }
             catch { }
@@ -180,28 +153,25 @@ public static class EntityReader
         return players;
     }
 
-    // Lê posições dos bones via CSkeletonInstance
-    // sceneNode = ponteiro para CGameSceneNode (já desreferenciado)
-    private static Vector3[] ReadBones(IDataProvider prov, IntPtr sceneNode)
+    /// <summary>
+    /// Lê posições dos bones. Bones inválidos são marcados com NaN (não descarta
+    /// o esqueleto inteiro). Retorna null se nenhum bone válido.
+    /// </summary>
+    private static Vector3[]? ReadBones(IDataProvider prov, IntPtr sceneNode)
     {
         try
         {
-            // sceneNode é CSkeletonInstance; m_modelState é uma struct inline em sceneNode + 0x160
-            // dentro de m_modelState, offset 0x80 é o ponteiro para o bone array
             long boneArrayPtrAddr = (long)sceneNode + OffsetUpdater.m_modelState + OffsetUpdater.m_pBoneArray;
             IntPtr boneArrayPtr = prov.ReadPtr((IntPtr)boneArrayPtrAddr);
             if (boneArrayPtr == IntPtr.Zero || (long)boneArrayPtr < 0x10000L) return null;
 
-            int maxBone = 28;
+            const int maxBone = 28;
             var bones = new Vector3[maxBone];
             int validos = 0;
             for (int b = 0; b < maxBone; b++)
             {
-                // Cada bone = 32 bytes: X(4) Y(4) Z(4) + padding
                 long boneAddr = (long)boneArrayPtr + b * 32L;
                 Vector3 bonePos = prov.ReadVector3((IntPtr)boneAddr);
-                // Bone inválido: marca com NaN e segue. NÃO descarta o esqueleto inteiro
-                // (antes, um único bone ruim zerava todos os 28 -> esqueleto incompleto/ausente).
                 if (!float.IsFinite(bonePos.X) || !float.IsFinite(bonePos.Y) || !float.IsFinite(bonePos.Z)
                     || MathF.Abs(bonePos.X) > 16384f || MathF.Abs(bonePos.Y) > 16384f || MathF.Abs(bonePos.Z) > 16384f)
                 {
@@ -211,7 +181,6 @@ public static class EntityReader
                 bones[b] = bonePos;
                 validos++;
             }
-            // Se nenhum bone válido, não vale desenhar
             return validos > 0 ? bones : null;
         }
         catch { return null; }

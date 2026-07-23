@@ -1,0 +1,41 @@
+<UserControl
+    x:Class="FreezeCoconut.Views.Controls.ToggleRow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Name="Root"
+    Height="36" Cursor="Hand">
+
+    <Border x:Name="RowBg" Background="Transparent" CornerRadius="6" Padding="10,0">
+        <Grid VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="34"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" x:Name="LabelText"
+                       Text="{Binding Label, ElementName=Root}"
+                       Foreground="{StaticResource TextWhite}"
+                       FontFamily="Segoe UI" FontSize="13"
+                       VerticalAlignment="Center"/>
+
+            <!-- Switch -->
+            <Border Grid.Column="1" Width="44" Height="20" CornerRadius="10"
+                    x:Name="Track" Background="{StaticResource BgRow}"
+                    BorderBrush="{StaticResource NeonRed}" BorderThickness="1"
+                    VerticalAlignment="Center">
+                <Ellipse x:Name="Knob" Width="14" Height="14" Fill="{StaticResource TextWhite}"
+                         HorizontalAlignment="Left" Margin="3,0,0,0">
+                    <Ellipse.RenderTransform>
+                        <TranslateTransform x:Name="KnobShift" X="0"/>
+                    </Ellipse.RenderTransform>
+                </Ellipse>
+            </Border>
+
+            <TextBlock Grid.Column="2" x:Name="ValueText" Text="OFF"
+                       Foreground="{StaticResource TextGray}"
+                       FontFamily="Consolas" FontSize="10" FontWeight="Bold"
+                       HorizontalAlignment="Right" VerticalAlignment="Center"/>
+        </Grid>
+    </Border>
+</UserControl>

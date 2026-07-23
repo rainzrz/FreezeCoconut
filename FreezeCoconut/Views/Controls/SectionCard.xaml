@@ -1,0 +1,34 @@
+<UserControl
+    x:Class="FreezeCoconut.Views.Controls.SectionCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Name="Root">
+
+    <Border Background="{StaticResource BgCard}" CornerRadius="10"
+            BorderBrush="{StaticResource Border}" BorderThickness="1" Margin="0,0,0,10">
+        <StackPanel>
+            <!-- Header -->
+            <Border x:Name="Header" Height="40" Cursor="Hand" Background="Transparent" CornerRadius="10,10,0,0">
+                <Grid Margin="14,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" x:Name="IconText" Text="{Binding Icon, ElementName=Root}"
+                               Foreground="{StaticResource NeonBlue}" FontSize="14"
+                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Grid.Column="1" Text="{Binding Title, ElementName=Root}"
+                               Style="{StaticResource SectionTitle}" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" x:Name="Arrow" Text="▾"
+                               Foreground="{StaticResource TextGray}" FontSize="12"
+                               VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Content -->
+            <ContentPresenter x:Name="Body" Content="{Binding CardContent, ElementName=Root}"
+                              Margin="8,0,8,10"/>
+        </StackPanel>
+    </Border>
+</UserControl>
