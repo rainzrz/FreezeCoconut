@@ -36,6 +36,10 @@ public sealed class OverlaySettings : ObservableObject
     private MarkerType _marker = MarkerType.Circle;
     public MarkerType Marker { get => _marker; set => SetField(ref _marker, value); }
 
+    // ── Cor de acento da UI do painel (não afeta o render Direct2D) ──
+    private string _accentColor = "#FF4FD8";
+    public string AccentColor { get => _accentColor; set => SetField(ref _accentColor, value); }
+
     // ── Tamanho / opacidade ──
     private float _dotRadius = 6f;
     private float _opacity   = 0.85f;

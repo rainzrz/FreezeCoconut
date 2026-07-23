@@ -74,6 +74,7 @@ public sealed class PanelBridge
                 case "EnemyColorIndex":    _settings.EnemyColorIndex    = value.GetInt32(); break;
                 case "AllyColorIndex":     _settings.AllyColorIndex     = value.GetInt32(); break;
                 case "SkeletonColorIndex": _settings.SkeletonColorIndex = value.GetInt32(); break;
+                case "AccentColor":        _settings.AccentColor        = value.GetString() ?? "#FF4FD8"; break;
                 // chaves desconhecidas são ignoradas (allowlist)
             }
         }
@@ -108,6 +109,7 @@ public sealed class PanelBridge
         "EnemyColorIndex"    => _settings.EnemyColorIndex,
         "AllyColorIndex"     => _settings.AllyColorIndex,
         "SkeletonColorIndex" => _settings.SkeletonColorIndex,
+        "AccentColor"        => _settings.AccentColor,
         _ => null
     };
 
@@ -120,7 +122,8 @@ public sealed class PanelBridge
             _settings.ShowDistance, _settings.ShowSkeleton,
             Marker = (int)_settings.Marker,
             _settings.DotRadius, _settings.Opacity, _settings.VisDistMax,
-            _settings.EnemyColorIndex, _settings.AllyColorIndex, _settings.SkeletonColorIndex
+            _settings.EnemyColorIndex, _settings.AllyColorIndex, _settings.SkeletonColorIndex,
+            _settings.AccentColor
         };
 
         var colorPresets = Array.ConvertAll(ColorPresets.All, c => new { name = c.Name, r = c.R, g = c.G, b = c.B });

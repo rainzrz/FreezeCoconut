@@ -3,3 +3,8 @@ obj/
 offsets_cache/
 *.user
 .vs/
+
+# Node / painel React (o output buildado em FreezeCoconut/WebUI é commitado)
+panel-ui/node_modules/
+panel-ui/dist/
+npm-debug.log*
