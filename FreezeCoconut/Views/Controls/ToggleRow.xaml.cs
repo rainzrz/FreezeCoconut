@@ -51,28 +51,31 @@ public partial class ToggleRow : UserControl
     private void UpdateVisual(bool animate)
     {
         bool on = IsOn;
-        var green = (Brush)FindResource("NeonGreen");
-        var red = (Brush)FindResource("NeonRed");
-        var trackOn = new SolidColorBrush(Color.FromRgb(0, 160, 100));
-        var trackOff = (Brush)FindResource("BgRow");
+        var accent = (Brush)FindResource("Accent");
+        var glass = (Brush)FindResource("GlassFill");
+        var stroke = (Brush)FindResource("GlassStroke");
 
-        Track.Background = on ? trackOn : trackOff;
-        Track.BorderBrush = on ? green : red;
+        // Track: acento translúcido quando ON, glass neutro quando OFF
+        Track.Background = on ? new SolidColorBrush(((SolidColorBrush)accent).Color) { Opacity = 0.22 } : glass;
+        Track.BorderBrush = on ? accent : stroke;
         ValueText.Text = on ? "ON" : "OFF";
-        ValueText.Foreground = on ? green : (Brush)FindResource("TextGray");
+        ValueText.Foreground = on ? accent : (Brush)FindResource("TextDim");
 
-        double target = on ? 24 : 0;
+        double target = on ? 22 : 0;
+        var dur = System.TimeSpan.FromMilliseconds(160);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
         if (animate)
         {
-            var anim = new DoubleAnimation(target, System.TimeSpan.FromMilliseconds(140))
-            {
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-            KnobShift.BeginAnimation(TranslateTransform.XProperty, anim);
+            KnobShift.BeginAnimation(TranslateTransform.XProperty,
+                new DoubleAnimation(target, dur) { EasingFunction = ease });
+            KnobGlow.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(on ? 0.35 : 0.0, dur));
         }
         else
         {
             KnobShift.X = target;
+            KnobGlow.Opacity = on ? 0.35 : 0.0;
         }
     }
 }
