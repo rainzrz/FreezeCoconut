@@ -88,7 +88,7 @@ public sealed class EntityReader
         if (logOnce)
             LogCallback?.Invoke($"entityList: 0x{entityList:X}, localCtrl: 0x{myCtrl:X}, LocalTeam={LocalTeam}");
 
-        int cNullCtrl = 0, cTeam = 0, cPawnH = 0, cNullPawn = 0, cSceneNode = 0, cPos = 0, cDead = 0, cOk = 0;
+        int cNullCtrl = 0, cTeam = 0, cPawnH = 0, cNullPawn = 0, cSceneNode = 0, cPos = 0, cDead = 0, cOk = 0, cBones = 0;
 
         for (int i = 1; i < SCAN_LIMIT; i++)
         {
@@ -138,6 +138,7 @@ public sealed class EntityReader
 
                 var head = new Vector3(pos.X, pos.Y, pos.Z + HEAD_OFFSET_Z);
                 var bones = ReadBones(prov, sceneNode);
+                if (bones != null) cBones++;
                 players.Add(new PlayerSnapshot(name, pos, head, pawnHp, team, alive, bones));
                 cOk++;
             }
@@ -147,7 +148,7 @@ public sealed class EntityReader
         if (logOnce)
         {
             LogCallback?.Invoke($"DIAG rejeicoes -> semCtrl:{cNullCtrl} timeInvalido:{cTeam} semPawnH:{cPawnH} semPawn:{cNullPawn} semSceneNode:{cSceneNode} posInvalida:{cPos} morto:{cDead} OK:{cOk}");
-            LogCallback?.Invoke($"Players: {players.Count} encontrado(s)");
+            LogCallback?.Invoke($"Players: {players.Count} encontrado(s) | com skeleton: {cBones} (m_modelState={OffsetUpdater.m_modelState})");
         }
 
         return players;

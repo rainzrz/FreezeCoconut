@@ -45,7 +45,11 @@ public static class OffsetUpdater
     public static int m_bPawnIsAlive = 2324;
     public static int m_iPawnHealth = 2328;
     public static int m_hController = 5536;
-    public static int m_modelState = 0x160;
+    // m_modelState: offset de CModelState dentro de CSkeletonInstance.
+    // Atualizado do dump (CSkeletonInstance.m_modelState). Default = 320 (0x140) do build atual.
+    public static int m_modelState = 320;
+    // m_pBoneArray: offset do ponteiro do array de bones dentro de CModelState.
+    // Não é campo de schema (o dumper documenta à parte); estável em 0x80.
     public static int m_pBoneArray = 0x80;
 
     private static void L(string msg) => Logs.Add(msg);
@@ -96,7 +100,7 @@ public static class OffsetUpdater
                 bool cls = ParseClientDll(clientJson);
                 updated |= cls;
                 L(cls
-                    ? $"Offsets de classe OK (m_iTeamNum={m_iTeamNum}, m_hPlayerPawn={m_hPlayerPawn}, m_pGameSceneNode={m_pGameSceneNode})"
+                    ? $"Offsets de classe OK (m_iTeamNum={m_iTeamNum}, m_hPlayerPawn={m_hPlayerPawn}, m_pGameSceneNode={m_pGameSceneNode}, m_modelState={m_modelState})"
                     : "AVISO: offsets de classe NAO parseados - usando defaults (pode dar Players: 0)");
             }
             else
@@ -158,6 +162,8 @@ public static class OffsetUpdater
             v = GetClassOffset(root, "CCSPlayerController", "m_bPawnIsAlive");    if (v.HasValue) m_bPawnIsAlive = v.Value;
             v = GetClassOffset(root, "CCSPlayerController", "m_iPawnHealth");     if (v.HasValue) m_iPawnHealth = v.Value;
             v = GetClassOffset(root, "C_BasePlayerPawn", "m_hController");        if (v.HasValue) m_hController = v.Value;
+            // CModelState dentro de CSkeletonInstance — necessário para o skeleton (bones)
+            v = GetClassOffset(root, "CSkeletonInstance", "m_modelState");        if (v.HasValue) m_modelState = v.Value;
 
             return true;
         }
