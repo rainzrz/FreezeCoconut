@@ -21,12 +21,41 @@ public partial class ControlPanelWindow : Window
         InitializeComponent();
         _settings = settings;
 
-        TitleBar.MouseLeftButtonDown += (_, e) => { if (e.ButtonState == MouseButtonState.Pressed) DragMove(); };
+        TitleBar.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ButtonState != MouseButtonState.Pressed) return;
+            if (e.ClickCount == 2) ToggleMaximize();   // duplo-clique maximiza/restaura
+            else if (WindowState == WindowState.Normal) DragMove();
+        };
+        BtnMax.Click += (_, _) => ToggleMaximize();
         BtnMin.Click += (_, _) => WindowState = WindowState.Minimized;
         BtnClose.Click += (_, _) => Close();
         KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
 
         Loaded += OnLoaded;
+    }
+
+    private void ToggleMaximize()
+        => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+
+    protected override void OnStateChanged(System.EventArgs e)
+    {
+        base.OnStateChanged(e);
+        // Evita que a janela borderless maximizada cubra a barra de tarefas
+        // e ajusta os cantos (sem arredondamento quando maximizada).
+        if (Content is System.Windows.Controls.Border b)
+        {
+            if (WindowState == WindowState.Maximized)
+            {
+                b.CornerRadius = new CornerRadius(0);
+                b.Margin = new Thickness(8); // compensa a área do WindowChrome maximizado
+            }
+            else
+            {
+                b.CornerRadius = new CornerRadius(16);
+                b.Margin = new Thickness(0);
+            }
+        }
     }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)

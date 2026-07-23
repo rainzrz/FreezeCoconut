@@ -27,17 +27,11 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44" />
   </ItemGroup>
 
-  <!-- Assets da UI web (painel WebView2, output do Vite) copiados para a saída -->
-  <ItemGroup>
-    <Content Include="WebUI\**\*.*">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </Content>
-  </ItemGroup>
-
-  <!-- Builda a UI React (panel-ui) para WebUI/ antes do build C#.
-       Condicional: só roda se o npm existir; senão usa o WebUI/ já commitado.
-       Assim o build C# nunca quebra por falta de Node na máquina. -->
-  <Target Name="BuildPanelUI" BeforeTargets="BeforeBuild">
+  <!-- Builda a UI React (panel-ui) para WebUI/ ANTES de resolver os assets.
+       Roda cedo (BeforeTargets=PrepareForBuild) para que o <Content> abaixo
+       enxergue os arquivos com hash já atualizados pelo Vite. Condicional ao
+       npm existir; senão usa o WebUI/ commitado (build C# nunca quebra). -->
+  <Target Name="BuildPanelUI" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <PanelUiDir>$(MSBuildProjectDirectory)\..\panel-ui</PanelUiDir>
     </PropertyGroup>
@@ -49,6 +43,12 @@
           Command="npm run build"
           WorkingDirectory="$(PanelUiDir)"
           ContinueOnError="true" />
+    <!-- Só depois do Vite, inclui os assets gerados (nomes com hash sempre corretos) -->
+    <ItemGroup>
+      <Content Include="WebUI\**\*.*">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
   </Target>
 
 </Project>
