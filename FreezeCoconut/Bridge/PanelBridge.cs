@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Linq;
 using System.Text.Json;
 using System.Windows.Threading;
 using FreezeCoconut.State;
@@ -17,13 +18,27 @@ public sealed class PanelBridge
 {
     private readonly WebView2 _web;
     private readonly OverlaySettings _settings;
+    private readonly ProfileStore _profiles;
     private readonly Dispatcher _dispatcher;
     private bool _applyingFromJs;
 
-    public PanelBridge(WebView2 web, OverlaySettings settings)
+    // Rótulos das ações de hotkey — devem seguir a ordem do enum HotkeyAction.
+    private static readonly string[] HotkeyActionNames =
+    {
+        "Toggle overlay", "Toggle inimigos", "Toggle aliados", "Toggle skeleton",
+        "Toggle box", "Toggle radar", "Toggle nome", "Toggle arma",
+        "Toggle fade", "Modo limpo",
+        "Distância +", "Distância −",
+        "Tamanho +", "Tamanho −",
+        "Opacidade +", "Opacidade −",
+        "Próximo perfil",
+    };
+
+    public PanelBridge(WebView2 web, OverlaySettings settings, ProfileStore profiles)
     {
         _web = web;
         _settings = settings;
+        _profiles = profiles;
         _dispatcher = web.Dispatcher;
 
         _web.CoreWebView2.WebMessageReceived += OnMessage;
@@ -43,14 +58,53 @@ public sealed class PanelBridge
             {
                 case "ready":
                     SendState();
+                    SendProfiles();
                     break;
                 case "set":
                     ApplySet(root.GetProperty("key").GetString() ?? "", root.GetProperty("value"));
+                    break;
+                case "profileSave":
+                    _profiles.Save(root.GetProperty("name").GetString() ?? "", _settings);
+                    SendProfiles();
+                    break;
+                case "profileApply":
+                    if (_profiles.Apply(root.GetProperty("name").GetString() ?? "", _settings))
+                        SendState(); // re-espelha o estado inteiro após aplicar
+                    break;
+                case "profileDelete":
+                    _profiles.Delete(root.GetProperty("name").GetString() ?? "");
+                    SendProfiles();
+                    break;
+                case "hotkeySet":
+                    ApplyHotkeys(root.GetProperty("bindings"));
                     break;
             }
         }
         catch { /* mensagem malformada é ignorada */ }
     }
+
+    // Substitui toda a coleção de hotkeys pelo array vindo do JS.
+    private void ApplyHotkeys(JsonElement bindings)
+    {
+        _applyingFromJs = true;
+        try
+        {
+            var list = new System.Collections.ObjectModel.ObservableCollection<HotkeyBinding>();
+            foreach (var el in bindings.EnumerateArray())
+            {
+                int vk = el.GetProperty("vk").GetInt32();
+                int action = el.GetProperty("action").GetInt32();
+                bool enabled = !el.TryGetProperty("enabled", out var en) || en.GetBoolean();
+                list.Add(new HotkeyBinding(vk, (HotkeyAction)action) { Enabled = enabled });
+            }
+            _settings.Hotkeys = list;
+        }
+        catch { }
+        finally { _applyingFromJs = false; }
+    }
+
+    private void SendProfiles()
+        => PostJson(new { type = "profiles", list = _profiles.List() });
 
     private void ApplySet(string key, JsonElement value)
     {
@@ -78,6 +132,13 @@ public sealed class PanelBridge
                 case "ShowBox":            _settings.ShowBox            = value.GetBoolean(); break;
                 case "BoxStyle":           _settings.BoxStyle           = (BoxStyle)value.GetInt32(); break;
                 case "BoxColorIndex":      _settings.BoxColorIndex      = value.GetInt32(); break;
+                case "ShowArmor":          _settings.ShowArmor          = value.GetBoolean(); break;
+                case "ShowWeapon":         _settings.ShowWeapon         = value.GetBoolean(); break;
+                case "DistanceFade":       _settings.DistanceFade       = value.GetBoolean(); break;
+                case "ShowRadar":          _settings.ShowRadar          = value.GetBoolean(); break;
+                case "RadarSize":          _settings.RadarSize          = value.GetInt32(); break;
+                case "RadarScale":         _settings.RadarScale         = (float)value.GetDouble(); break;
+                case "ShowBombTimer":      _settings.ShowBombTimer      = value.GetBoolean(); break;
                 // chaves desconhecidas são ignoradas (allowlist)
             }
         }
@@ -116,21 +177,38 @@ public sealed class PanelBridge
         "ShowBox"            => _settings.ShowBox,
         "BoxStyle"           => (int)_settings.BoxStyle,
         "BoxColorIndex"      => _settings.BoxColorIndex,
+        "ShowArmor"          => _settings.ShowArmor,
+        "ShowWeapon"         => _settings.ShowWeapon,
+        "DistanceFade"       => _settings.DistanceFade,
+        "ShowRadar"          => _settings.ShowRadar,
+        "RadarSize"          => _settings.RadarSize,
+        "RadarScale"         => _settings.RadarScale,
+        "ShowBombTimer"      => _settings.ShowBombTimer,
         _ => null
     };
 
     private void SendState()
     {
+        var hotkeys = Array.ConvertAll(_settings.Hotkeys.ToArray(), h => new
+        {
+            vk = h.VirtualKey,
+            action = (int)h.Action,
+            enabled = h.Enabled
+        });
+
         var payload = new
         {
             _settings.ShowOverlay, _settings.ShowEnemies, _settings.ShowAllies,
             _settings.ShowMarker, _settings.ShowHpBar, _settings.ShowName,
             _settings.ShowDistance, _settings.ShowSkeleton,
+            _settings.ShowArmor, _settings.ShowWeapon, _settings.DistanceFade,
+            _settings.ShowRadar, _settings.RadarSize, _settings.RadarScale, _settings.ShowBombTimer,
             Marker = (int)_settings.Marker,
             _settings.DotRadius, _settings.Opacity, _settings.VisDistMax,
             _settings.EnemyColorIndex, _settings.AllyColorIndex, _settings.SkeletonColorIndex,
             _settings.AccentColor,
-            _settings.ShowBox, BoxStyle = (int)_settings.BoxStyle, _settings.BoxColorIndex
+            _settings.ShowBox, BoxStyle = (int)_settings.BoxStyle, _settings.BoxColorIndex,
+            hotkeys
         };
 
         var colorPresets = Array.ConvertAll(ColorPresets.All, c => new { name = c.Name, r = c.R, g = c.G, b = c.B });
@@ -138,12 +216,15 @@ public sealed class PanelBridge
         {
             markerNames = new[] { "Círculo", "Cruz", "Losango", "Quadrado" },
             boxStyleNames = new[] { "Contorno", "Preenchido", "Cantos" },
+            hotkeyActions = HotkeyActionNames,
             colorPresets,
             limits = new
             {
                 _settings.DotRadiusMin, _settings.DotRadiusMax,
                 _settings.OpacityMin, _settings.OpacityMax,
-                _settings.VisDistAbsMin, _settings.VisDistAbsMax
+                _settings.VisDistAbsMin, _settings.VisDistAbsMax,
+                _settings.RadarSizeMin, _settings.RadarSizeMax,
+                _settings.RadarScaleMin, _settings.RadarScaleMax
             }
         };
 

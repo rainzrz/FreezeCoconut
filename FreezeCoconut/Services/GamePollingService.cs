@@ -41,11 +41,16 @@ public sealed class GamePollingService
         var players = _reader.ReadPlayers(_memory.Provider, logOnce: !_loggedOnce);
         _loggedOnce = true;
 
+        var bomb = EntityReader.ReadBomb(_memory.Provider);
+        float curTime = EntityReader.ReadCurTime(_memory.Provider);
+
         return new GameSnapshot(
             players,
             view,
             _reader.LocalPlayerPos,
             _reader.LocalTeam,
-            IsAttached: true);
+            IsAttached: true,
+            Bomb: bomb,
+            CurTime: curTime);
     }
 }

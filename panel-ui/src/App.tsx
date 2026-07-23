@@ -7,6 +7,9 @@ import { Button } from "./components/ui/Button";
 import { Visibility } from "./features/Visibility";
 import { Info } from "./features/Info";
 import { Appearance } from "./features/Appearance";
+import { Radar } from "./features/Radar";
+import { Profiles } from "./features/Profiles";
+import { Hotkeys } from "./features/Hotkeys";
 import { ThemeCard } from "./features/ThemeCard";
 import { LogCard } from "./features/LogCard";
 
@@ -61,7 +64,10 @@ export function App() {
               <Visibility bridge={bridge} />
               <Info bridge={bridge} />
               <Appearance bridge={bridge} />
+              <Radar bridge={bridge} />
+              <Profiles bridge={bridge} />
               <ThemeCard />
+              <Hotkeys bridge={bridge} />
               {/* Log ocupa a linha inteira do grid */}
               <div className="[grid-column:1/-1]">
                 <LogCard log={bridge.log} ready={bridge.ready} />

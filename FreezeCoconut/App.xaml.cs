@@ -29,6 +29,10 @@ public partial class App : Application
     private OverlayHost _host = null!;
     private GamePollingService _polling = null!;
     private ControlPanelWindow _panel = null!;
+    private HotkeyService _hotkeys = null!;
+    private ProfileStore _profiles = null!;
+    private OverlaySettings _settings = null!;
+    private string? _activeProfile;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -38,9 +42,11 @@ public partial class App : Application
         // ── Estado ──
         _store = new SettingsStore();
         var settings = _store.Load();
+        _settings = settings;
+        _profiles = new ProfileStore();
 
         // ── Painel web (WebView2) ──
-        _panel = new ControlPanelWindow(settings);
+        _panel = new ControlPanelWindow(settings, _profiles);
 
         // ── Memória / leitura ──
         var provider = new RpmProvider();
@@ -76,6 +82,10 @@ public partial class App : Application
         _overlay.CloseRequested += () => Dispatcher.Invoke(Shutdown);
         var scene = new EspScene();
         _host = new OverlayHost(_overlay, scene, _polling, settings);
+
+        // ── Hotkeys customizáveis ──
+        _hotkeys = new HotkeyService(_overlay, settings);
+        _hotkeys.NextProfileRequested += () => Dispatcher.Invoke(CycleProfile);
 
         _overlay.Shown += (_, _) => OnOverlayShown(csHwnd);
 
@@ -118,6 +128,9 @@ public partial class App : Application
         if (!_polling.Attach()) Log("Sem jogo — modo dummy");
         else Log("Conectado ao CS2");
 
+        // Registra as hotkeys customizáveis (a HWND do overlay já existe aqui).
+        _hotkeys.Rebind();
+
         _host.Start();
 
         // Restaura o foco no CS2 após o primeiro frame
@@ -133,9 +146,22 @@ public partial class App : Application
         });
     }
 
+    /// <summary>Cicla para o próximo perfil salvo (acionado pela hotkey NextProfile).</summary>
+    private void CycleProfile()
+    {
+        string? next = _profiles.NextAfter(_activeProfile);
+        if (next == null) { Log("Nenhum perfil salvo"); return; }
+        if (_profiles.Apply(next, _settings))
+        {
+            _activeProfile = next;
+            Log($"Perfil aplicado: {next}");
+        }
+    }
+
     protected override void OnExit(ExitEventArgs e)
     {
         _host?.Stop();
+        _hotkeys?.Dispose();
         _polling?.Detach();
         _store?.SaveNow();
         // Fecha e libera a janela do overlay (Form WinForms: unregistra hotkeys,

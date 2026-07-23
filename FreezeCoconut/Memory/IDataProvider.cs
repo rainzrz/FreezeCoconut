@@ -34,6 +34,20 @@ public interface IDataProvider : IDisposable
         return BitConverter.ToInt32(buf, 0);
     }
 
+    float ReadFloat(IntPtr address)
+    {
+        var buf = new byte[4];
+        if (!ReadMemory(address, buf, 4)) return 0f;
+        return BitConverter.ToSingle(buf, 0);
+    }
+
+    ushort ReadUInt16(IntPtr address)
+    {
+        var buf = new byte[2];
+        if (!ReadMemory(address, buf, 2)) return 0;
+        return BitConverter.ToUInt16(buf, 0);
+    }
+
     byte ReadByte(IntPtr address)
     {
         var buf = new byte[1];

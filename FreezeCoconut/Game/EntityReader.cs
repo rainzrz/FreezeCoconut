@@ -28,6 +28,8 @@ public sealed class EntityReader
     private static int OFF_PLAYER_PAWN   => OffsetUpdater.m_hPlayerPawn;
     private static int OFF_PAWN_IS_ALIVE => OffsetUpdater.m_bPawnIsAlive;
     private static int OFF_PAWN_HEALTH   => OffsetUpdater.m_iPawnHealth;
+    private static int OFF_ARMOR         => OffsetUpdater.m_ArmorValue;
+    private static int OFF_ACTIVE_WEAPON => OffsetUpdater.m_hActiveWeapon;
 
     // Índices de bones do modelo de jogador do CS2 (game_bones padrão)
     public static class BoneIndex
@@ -137,10 +139,14 @@ public sealed class EntityReader
                 if (name.Length == 0)
                     name = team == 3 ? "CT" : "T";
 
+                int armor = prov.ReadInt32((IntPtr)(pa + OFF_ARMOR));
+                if (armor < 0 || armor > 100) armor = 0;
+                string weapon = ReadActiveWeapon(prov, entityList, pawn);
+
                 var head = new Vector3(pos.X, pos.Y, pos.Z + HEAD_OFFSET_Z);
                 var bones = ReadBones(prov, sceneNode);
                 if (bones != null) cBones++;
-                players.Add(new PlayerSnapshot(name, pos, head, pawnHp, team, alive, bones));
+                players.Add(new PlayerSnapshot(name, pos, head, pawnHp, armor, weapon, team, alive, bones));
                 cOk++;
             }
             catch { }
@@ -195,5 +201,71 @@ public sealed class EntityReader
             return validos > 0 ? bones : null;
         }
         catch { return null; }
+    }
+
+    /// <summary>
+    /// Resolve a arma ativa do pawn: m_hActiveWeapon (handle) → entidade da arma →
+    /// m_AttributeManager.m_Item.m_iItemDefinitionIndex → nome. "" se não resolver.
+    /// </summary>
+    private static string ReadActiveWeapon(IDataProvider prov, IntPtr entityList, IntPtr pawn)
+    {
+        try
+        {
+            int hWeapon = prov.ReadInt32((IntPtr)((long)pawn + OFF_ACTIVE_WEAPON));
+            if (hWeapon == 0 || hWeapon == -1) return "";
+
+            IntPtr weapon = GetEntityByIndex(prov, entityList, hWeapon & 0x7FFF);
+            if (weapon == IntPtr.Zero || (long)weapon < 0x10000L) return "";
+
+            long defIdxAddr = (long)weapon + OffsetUpdater.m_AttributeManager
+                              + OffsetUpdater.m_Item + OffsetUpdater.m_iItemDefinitionIndex;
+            int defIndex = prov.ReadUInt16((IntPtr)defIdxAddr);
+            return WeaponNames.Get(defIndex);
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>
+    /// Lê a bomba plantada (C_PlantedC4) via dwPlantedC4 (CUtlVector). Retorna null
+    /// se não há bomba plantada. Não lança — falha vira null.
+    /// </summary>
+    public static BombSnapshot? ReadBomb(IDataProvider prov)
+    {
+        try
+        {
+            // dwPlantedC4 aponta para uma CUtlVector<C_PlantedC4*>: [count(int)][data ptr].
+            IntPtr listAddr = (IntPtr)((long)prov.ClientBase + OffsetUpdater.dwPlantedC4);
+            IntPtr vecData = prov.ReadPtr(listAddr); // ponteiro para o array de ponteiros
+            if (vecData == IntPtr.Zero || (long)vecData < 0x10000L) return null;
+
+            IntPtr c4 = prov.ReadPtr(vecData); // primeiro C_PlantedC4*
+            if (c4 == IntPtr.Zero || (long)c4 < 0x10000L) return null;
+
+            bool ticking = prov.ReadBool((IntPtr)((long)c4 + OffsetUpdater.m_bBombTicking));
+            if (!ticking) return null;
+
+            float blow      = prov.ReadFloat((IntPtr)((long)c4 + OffsetUpdater.m_flC4Blow));
+            float timerLen  = prov.ReadFloat((IntPtr)((long)c4 + OffsetUpdater.m_flTimerLength));
+            int   site      = prov.ReadInt32((IntPtr)((long)c4 + OffsetUpdater.m_nBombSite));
+            bool  defusing  = prov.ReadBool((IntPtr)((long)c4 + OffsetUpdater.m_bBeingDefused));
+            float defuseLen = prov.ReadFloat((IntPtr)((long)c4 + OffsetUpdater.m_flDefuseLength));
+            float defuseEnd = prov.ReadFloat((IntPtr)((long)c4 + OffsetUpdater.m_flDefuseCountDown));
+
+            if (!float.IsFinite(blow) || blow <= 0f) return null;
+            return new BombSnapshot(blow, timerLen, site, defusing, defuseEnd, defuseLen);
+        }
+        catch { return null; }
+    }
+
+    /// <summary>Lê curtime (CGlobalVarsBase.m_flCurTime) via dwGlobalVars.</summary>
+    public static float ReadCurTime(IDataProvider prov)
+    {
+        try
+        {
+            IntPtr gv = prov.ReadPtr((IntPtr)((long)prov.ClientBase + OffsetUpdater.dwGlobalVars));
+            if (gv == IntPtr.Zero || (long)gv < 0x10000L) return 0f;
+            return prov.ReadFloat((IntPtr)((long)gv + OffsetUpdater.OFF_GLOBALVARS_CURTIME));
+        }
+        catch { return 0f; }
     }
 }

@@ -12,9 +12,22 @@ public sealed record PlayerSnapshot(
     Vector3   Origin,
     Vector3   HeadPos,
     int       Health,
+    int       Armor,
+    string    Weapon,
     int       Team,
     bool      IsAlive,
     Vector3[] Bones);
+
+/// <summary>
+/// Estado imutável da bomba plantada (C4) em uma frame. Null quando não há bomba.
+/// </summary>
+public sealed record BombSnapshot(
+    float BlowTime,      // instante absoluto (curtime) em que a bomba explode
+    float TimerLength,   // duração total do timer (p/ calcular fração)
+    int   Site,          // 0 = A, 1 = B
+    bool  BeingDefused,
+    float DefuseEnd,     // instante absoluto em que o defuse termina
+    float DefuseLength);
 
 /// <summary>
 /// Estado imutável do jogo em uma frame: jogadores + matriz de visão + info local.
@@ -25,7 +38,9 @@ public sealed record GameSnapshot(
     Matrix4x4                     ViewMatrix,
     Vector3                       LocalPlayerPos,
     int                           LocalTeam,
-    bool                          IsAttached)
+    bool                          IsAttached,
+    BombSnapshot?                 Bomb = null,
+    float                         CurTime = 0f)
 {
     public static readonly GameSnapshot Empty = new(
         System.Array.Empty<PlayerSnapshot>(),

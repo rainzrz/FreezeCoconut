@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Text.Json.Serialization;
 using SharpDX.Mathematics.Interop;
 
@@ -27,11 +28,48 @@ public sealed class OverlaySettings : ObservableObject
     private bool _showDistance;
     private bool _showMarker = true;
     private bool _showSkeleton = true;
+    private bool _showArmor;
+    private bool _showWeapon;
     public bool ShowHpBar    { get => _showHpBar;    set => SetField(ref _showHpBar,    value); }
     public bool ShowName     { get => _showName;     set => SetField(ref _showName,     value); }
     public bool ShowDistance { get => _showDistance; set => SetField(ref _showDistance, value); }
     public bool ShowMarker   { get => _showMarker;   set => SetField(ref _showMarker,   value); }
     public bool ShowSkeleton { get => _showSkeleton; set => SetField(ref _showSkeleton, value); }
+    public bool ShowArmor    { get => _showArmor;    set => SetField(ref _showArmor,    value); }
+    public bool ShowWeapon   { get => _showWeapon;   set => SetField(ref _showWeapon,   value); }
+
+    // ── Fade por distância (opacidade cai com a distância) ──
+    private bool _distanceFade;
+    public bool DistanceFade { get => _distanceFade; set => SetField(ref _distanceFade, value); }
+
+    // ── Radar 2D ──
+    private bool _showRadar;
+    private int _radarSize = 220;   // px (lado do radar)
+    private float _radarScale = 12f; // unidades de jogo por pixel
+    public bool ShowRadar   { get => _showRadar;   set => SetField(ref _showRadar,   value); }
+    public int RadarSize    { get => _radarSize;   set => SetField(ref _radarSize,   value); }
+    public float RadarScale { get => _radarScale;  set => SetField(ref _radarScale,  value); }
+    [JsonIgnore] public int RadarSizeMin => 140;
+    [JsonIgnore] public int RadarSizeMax => 360;
+    [JsonIgnore] public float RadarScaleMin => 5f;
+    [JsonIgnore] public float RadarScaleMax => 30f;
+
+    // ── Bomb timer ──
+    private bool _showBombTimer = true;
+    public bool ShowBombTimer { get => _showBombTimer; set => SetField(ref _showBombTimer, value); }
+
+    // ── Modo limpo (esconde tudo momentaneamente — toggle por hotkey) ──
+    private bool _cleanMode;
+    [JsonIgnore] // estado efêmero, não persiste
+    public bool CleanMode { get => _cleanMode; set => SetField(ref _cleanMode, value); }
+
+    // ── Hotkeys customizáveis ──
+    private ObservableCollection<HotkeyBinding> _hotkeys = DefaultHotkeys.Create();
+    public ObservableCollection<HotkeyBinding> Hotkeys
+    {
+        get => _hotkeys;
+        set => SetField(ref _hotkeys, value ?? DefaultHotkeys.Create());
+    }
 
     // ── Marcador ──
     private MarkerType _marker = MarkerType.Circle;

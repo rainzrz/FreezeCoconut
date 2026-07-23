@@ -14,12 +14,14 @@ namespace FreezeCoconut.Views;
 public partial class ControlPanelWindow : Window
 {
     private readonly OverlaySettings _settings;
+    private readonly ProfileStore _profiles;
     private PanelBridge? _bridge;
 
-    public ControlPanelWindow(OverlaySettings settings)
+    public ControlPanelWindow(OverlaySettings settings, ProfileStore profiles)
     {
         InitializeComponent();
         _settings = settings;
+        _profiles = profiles;
 
         TitleBar.MouseLeftButtonDown += (_, e) =>
         {
@@ -72,7 +74,7 @@ public partial class ControlPanelWindow : Window
         Web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
         Web.CoreWebView2.Settings.IsZoomControlEnabled = false;
 
-        _bridge = new PanelBridge(Web, _settings);
+        _bridge = new PanelBridge(Web, _settings, _profiles);
         Web.CoreWebView2.Navigate("https://app.local/index.html");
     }
 

@@ -19,6 +19,7 @@ public sealed class D2DResources : System.IDisposable
 
     public TextFormat TextFormat { get; }
     public TextFormat HudFormat { get; }
+    public TextFormat CenterFormat { get; }
 
     public D2DResources(RenderTarget rt, DWFactory dw)
     {
@@ -34,6 +35,11 @@ public sealed class D2DResources : System.IDisposable
         {
             TextAlignment      = TextAlignment.Leading,
             ParagraphAlignment = ParagraphAlignment.Near
+        };
+        CenterFormat = new TextFormat(dw, "Consolas", 12f)
+        {
+            TextAlignment      = TextAlignment.Center,
+            ParagraphAlignment = ParagraphAlignment.Center
         };
     }
 
@@ -72,5 +78,6 @@ public sealed class D2DResources : System.IDisposable
         _brushes.Clear();
         TextFormat.Dispose();
         HudFormat.Dispose();
+        CenterFormat.Dispose();
     }
 }

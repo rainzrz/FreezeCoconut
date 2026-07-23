@@ -57,6 +57,25 @@ public sealed class OverlayWindow : Form
     /// <summary>Invocado quando F6 é pressionado (fechar o app). Wired no composition root.</summary>
     public event Action? CloseRequested;
 
+    /// <summary>Invocado quando uma hotkey dinâmica (id >= 100) é pressionada.</summary>
+    public event Action<int>? HotkeyPressed;
+
+    /// <summary>Registra uma hotkey global por id na HWND do overlay (thread-safe).</summary>
+    public bool RegisterDynamicHotkey(int id, uint vk)
+    {
+        if (Handle == IntPtr.Zero) return false;
+        if (InvokeRequired) return (bool)Invoke(new Func<bool>(() => RegisterHotKey(Handle, id, 0, vk)));
+        return RegisterHotKey(Handle, id, 0, vk);
+    }
+
+    /// <summary>Remove uma hotkey global por id (thread-safe).</summary>
+    public void UnregisterDynamicHotkey(int id)
+    {
+        if (Handle == IntPtr.Zero) return;
+        if (InvokeRequired) { try { Invoke(new Action(() => UnregisterHotKey(Handle, id))); } catch { } return; }
+        UnregisterHotKey(Handle, id);
+    }
+
     public OverlayWindow(int screenWidth, int screenHeight)
     {
         FormBorderStyle = FormBorderStyle.None;
@@ -176,6 +195,10 @@ public sealed class OverlayWindow : Form
                     if (InvokeRequired) Invoke(() => Visible = OverlayVisible);
                     else Visible = OverlayVisible;
                     return;
+                default:
+                    int id = m.WParam.ToInt32();
+                    if (id >= 100) { HotkeyPressed?.Invoke(id); return; }
+                    break;
             }
         }
         base.WndProc(ref m);
