@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --accent: #ff4fd8;
+  --accent-2: #8b5cf6;
+  --accent-soft: rgba(255, 79, 216, 0.35);
+  --accent-fg: #ffffff;
+  --grad: linear-gradient(135deg, #ff4fd8 0%, #8b5cf6 100%);
+  --line: rgba(255, 120, 230, 0.18);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: #0b0b0f;
+    color: #f5f6fa;
+    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    overflow: hidden;
+  }
+
+  /* Scrollbar sutil */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px) saturate(1.2);
+  }
+  .grad-accent {
+    background-image: var(--grad);
+  }
+  .text-grad {
+    background-image: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .glow-accent {
+    box-shadow: 0 0 28px var(--accent-soft);
+  }
+}
+
+/* Thumb do slider (neon glow) */
+.slider-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+.slider-input:hover::-webkit-slider-thumb {
+  box-shadow: 0 0 0 6px var(--accent-soft);
+}
+
+/* Fundo ambiente com glow radial animado */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(120% 80% at 20% -10%, rgba(139, 92, 246, 0.12) 0%, #0b0b0f 45%, #0b0b0f 100%);
+}
+.ambient::after {
+  content: "";
+  position: absolute;
+  top: -15%;
+  left: 10%;
+  width: 55%;
+  height: 45%;
+  background: radial-gradient(circle, var(--accent-soft), transparent 70%);
+  filter: blur(50px);
+  opacity: 0.6;
+  animation: drift 16s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  0% {
+    transform: translate(-8%, 0) scale(1);
+  }
+  100% {
+    transform: translate(18%, 12%) scale(1.25);
+  }
+}

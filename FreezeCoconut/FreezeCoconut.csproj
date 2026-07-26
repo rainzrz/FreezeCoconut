@@ -1,20 +1,54 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>FreezeCoconut</AssemblyName>
     <RootNamespace>FreezeCoconut</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
+
+  <!-- UseWindowsForms adiciona System.Windows.Forms aos usings implícitos, colidindo
+       com WPF (Application, UserControl, Brush...). Removemos do global; os arquivos
+       que precisam de WinForms (OverlayWindow/OverlayHost) usam using explícito. -->
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="SharpDX" Version="4.2.0" />
     <PackageReference Include="SharpDX.Direct2D1" Version="4.2.0" />
     <PackageReference Include="SharpDX.DXGI" Version="4.2.0" />
     <PackageReference Include="SharpDX.Mathematics" Version="4.2.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44" />
   </ItemGroup>
+
+  <!-- Builda a UI React (panel-ui) para WebUI/ ANTES de resolver os assets.
+       Roda cedo (BeforeTargets=PrepareForBuild) para que o <Content> abaixo
+       enxergue os arquivos com hash já atualizados pelo Vite. Condicional ao
+       npm existir; senão usa o WebUI/ commitado (build C# nunca quebra). -->
+  <Target Name="BuildPanelUI" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <PanelUiDir>$(MSBuildProjectDirectory)\..\panel-ui</PanelUiDir>
+    </PropertyGroup>
+    <Exec Condition="Exists('$(PanelUiDir)') And !Exists('$(PanelUiDir)\node_modules')"
+          Command="npm install"
+          WorkingDirectory="$(PanelUiDir)"
+          ContinueOnError="true" />
+    <Exec Condition="Exists('$(PanelUiDir)\node_modules')"
+          Command="npm run build"
+          WorkingDirectory="$(PanelUiDir)"
+          ContinueOnError="true" />
+    <!-- Só depois do Vite, inclui os assets gerados (nomes com hash sempre corretos) -->
+    <ItemGroup>
+      <Content Include="WebUI\**\*.*">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+  </Target>
 
 </Project>

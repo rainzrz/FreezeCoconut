@@ -2,10 +2,10 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
+namespace FreezeCoconut.Memory;
+
 /// <summary>
-/// Provider RPM com técnicas anti-detecção:
-/// - Permissões mínimas (só PROCESS_VM_READ)
-/// - Handle aberto apenas com VM_READ (sem QUERY_INFORMATION)
+/// Provider RPM (ReadProcessMemory) com handle de permissão mínima (VM_READ).
 /// </summary>
 public sealed class RpmProvider : IDataProvider
 {
@@ -26,7 +26,7 @@ public sealed class RpmProvider : IDataProvider
     private IntPtr _clientBase;
     private int _pid;
 
-    public string Name => "RPM (Stealth)";
+    public string Name => "RPM";
     public bool IsAttached => _handle != IntPtr.Zero;
     public IntPtr ClientBase => _clientBase;
     public int ProcessId => _pid;
@@ -43,7 +43,6 @@ public sealed class RpmProvider : IDataProvider
         var proc = procs[0];
         _pid = proc.Id;
 
-        // Pega module base com permissão limitada
         IntPtr tmpHandle = OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION, false, _pid);
         if (tmpHandle == IntPtr.Zero)
         {
@@ -60,7 +59,6 @@ public sealed class RpmProvider : IDataProvider
             return false;
         }
 
-        // Handle de leitura com permissão mínima
         _handle = OpenProcess(PROCESS_VM_READ, false, _pid);
         if (_handle == IntPtr.Zero)
         {

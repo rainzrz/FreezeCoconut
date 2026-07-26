@@ -4,6 +4,8 @@ using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 
+namespace FreezeCoconut.Game;
+
 public static class OffsetUpdater
 {
     private static readonly string[][] SOURCES = new[]
@@ -22,10 +24,9 @@ public static class OffsetUpdater
     private static readonly string OffsetsCache = Path.Combine(CacheDir, "offsets.json");
     private static readonly string ClientDllCache = Path.Combine(CacheDir, "client_dll.json");
 
-    public static List<string> Logs = new List<string>();
+    public static List<string> Logs = new();
 
     // Sinaliza que Update() já rodou (offsets carregados de rede ou cache).
-    // O render thread espera isso antes de ler entidades, evitando race condition.
     public static volatile bool Ready = false;
 
     // Offsets globais (defaults como fallback)
@@ -33,6 +34,12 @@ public static class OffsetUpdater
     public static long dwLocalPlayerController = 0x22F5028;
     public static long dwViewMatrix = 0x2310F10;
     public static long dwGameEntitySystem_highestEntityIndex = 0x20A0;
+    // dwPlantedC4: ponteiro para CUtlVector<C_PlantedC4*> (lista de bombas plantadas).
+    public static long dwPlantedC4 = 0x236A758;
+    // dwGlobalVars: ponteiro para CGlobalVarsBase (curtime, etc.).
+    public static long dwGlobalVars = 0x2091AE0;
+    // Offset de m_flCurTime dentro de CGlobalVarsBase (estável em 0x34).
+    public const int OFF_GLOBALVARS_CURTIME = 0x34;
 
     // Offsets de classe
     public static int m_iTeamNum = 1011;
@@ -44,8 +51,28 @@ public static class OffsetUpdater
     public static int m_bPawnIsAlive = 2324;
     public static int m_iPawnHealth = 2328;
     public static int m_hController = 5536;
-    public static int m_modelState  = 0x160; // CSkeletonInstance → m_modelState
-    public static int m_pBoneArray  = 0x80;  // m_modelState + 0x80 = bone array ptr
+
+    // ── Armadura + arma (pawn) ──
+    public static int m_ArmorValue = 7324;      // C_CSPlayerPawn.m_ArmorValue
+    public static int m_hActiveWeapon = 96;     // C_CSPlayerPawnBase.m_hActiveWeapon (handle → entidade da arma)
+    public static int m_AttributeManager = 4520; // C_EconEntity.m_AttributeManager
+    public static int m_Item = 80;              // C_AttributeContainer.m_Item
+    public static int m_iItemDefinitionIndex = 442; // C_EconItemView.m_iItemDefinitionIndex (ushort)
+
+    // ── Bomba plantada (C_PlantedC4) ──
+    public static int m_bBombTicking = 4512;
+    public static int m_nBombSite = 4516;
+    public static int m_flC4Blow = 4560;
+    public static int m_flTimerLength = 4568;
+    public static int m_bBeingDefused = 4572;
+    public static int m_flDefuseLength = 4588;
+    public static int m_flDefuseCountDown = 4592;
+    // m_modelState: offset de CModelState dentro de CSkeletonInstance.
+    // Atualizado do dump (CSkeletonInstance.m_modelState). Default = 320 (0x140) do build atual.
+    public static int m_modelState = 320;
+    // m_pBoneArray: offset do ponteiro do array de bones dentro de CModelState.
+    // Não é campo de schema (o dumper documenta à parte); estável em 0x80.
+    public static int m_pBoneArray = 0x80;
 
     private static void L(string msg) => Logs.Add(msg);
 
@@ -60,8 +87,8 @@ public static class OffsetUpdater
             using var http = new HttpClient();
             http.Timeout = TimeSpan.FromSeconds(10);
 
-            string offsetsJson = null;
-            string clientJson = null;
+            string? offsetsJson = null;
+            string? clientJson = null;
 
             foreach (var source in SOURCES)
             {
@@ -71,7 +98,7 @@ public static class OffsetUpdater
                     clientJson = http.GetStringAsync(source[1]).Result;
                     File.WriteAllText(OffsetsCache, offsetsJson);
                     File.WriteAllText(ClientDllCache, clientJson);
-                    L($"Offsets baixados OK");
+                    L("Offsets baixados OK");
                     break;
                 }
                 catch
@@ -95,7 +122,7 @@ public static class OffsetUpdater
                 bool cls = ParseClientDll(clientJson);
                 updated |= cls;
                 L(cls
-                    ? $"Offsets de classe OK (m_iTeamNum={m_iTeamNum}, m_hPlayerPawn={m_hPlayerPawn}, m_pGameSceneNode={m_pGameSceneNode})"
+                    ? $"Offsets de classe OK (m_iTeamNum={m_iTeamNum}, m_hPlayerPawn={m_hPlayerPawn}, m_pGameSceneNode={m_pGameSceneNode}, m_modelState={m_modelState})"
                     : "AVISO: offsets de classe NAO parseados - usando defaults (pode dar Players: 0)");
             }
             else
@@ -129,6 +156,8 @@ public static class OffsetUpdater
             dwLocalPlayerController = ReadLong(clientDll, "dwLocalPlayerController", dwLocalPlayerController);
             dwViewMatrix = ReadLong(clientDll, "dwViewMatrix", dwViewMatrix);
             dwGameEntitySystem_highestEntityIndex = ReadLong(clientDll, "dwGameEntitySystem_highestEntityIndex", dwGameEntitySystem_highestEntityIndex);
+            dwPlantedC4 = ReadLong(clientDll, "dwPlantedC4", dwPlantedC4);
+            dwGlobalVars = ReadLong(clientDll, "dwGlobalVars", dwGlobalVars);
 
             L($"EntityList=0x{dwEntityList:X} LocalPlayer=0x{dwLocalPlayerController:X} ViewMatrix=0x{dwViewMatrix:X}");
             return true;
@@ -157,6 +186,24 @@ public static class OffsetUpdater
             v = GetClassOffset(root, "CCSPlayerController", "m_bPawnIsAlive");    if (v.HasValue) m_bPawnIsAlive = v.Value;
             v = GetClassOffset(root, "CCSPlayerController", "m_iPawnHealth");     if (v.HasValue) m_iPawnHealth = v.Value;
             v = GetClassOffset(root, "C_BasePlayerPawn", "m_hController");        if (v.HasValue) m_hController = v.Value;
+            // CModelState dentro de CSkeletonInstance — necessário para o skeleton (bones)
+            v = GetClassOffset(root, "CSkeletonInstance", "m_modelState");        if (v.HasValue) m_modelState = v.Value;
+
+            // Armadura + arma
+            v = GetClassOffset(root, "C_CSPlayerPawn", "m_ArmorValue");           if (v.HasValue) m_ArmorValue = v.Value;
+            v = GetClassOffset(root, "C_CSPlayerPawnBase", "m_hActiveWeapon");    if (v.HasValue) m_hActiveWeapon = v.Value;
+            v = GetClassOffset(root, "C_EconEntity", "m_AttributeManager");       if (v.HasValue) m_AttributeManager = v.Value;
+            v = GetClassOffset(root, "C_AttributeContainer", "m_Item");           if (v.HasValue) m_Item = v.Value;
+            v = GetClassOffset(root, "C_EconItemView", "m_iItemDefinitionIndex"); if (v.HasValue) m_iItemDefinitionIndex = v.Value;
+
+            // Bomba plantada
+            v = GetClassOffset(root, "C_PlantedC4", "m_bBombTicking");      if (v.HasValue) m_bBombTicking = v.Value;
+            v = GetClassOffset(root, "C_PlantedC4", "m_nBombSite");         if (v.HasValue) m_nBombSite = v.Value;
+            v = GetClassOffset(root, "C_PlantedC4", "m_flC4Blow");         if (v.HasValue) m_flC4Blow = v.Value;
+            v = GetClassOffset(root, "C_PlantedC4", "m_flTimerLength");     if (v.HasValue) m_flTimerLength = v.Value;
+            v = GetClassOffset(root, "C_PlantedC4", "m_bBeingDefused");     if (v.HasValue) m_bBeingDefused = v.Value;
+            v = GetClassOffset(root, "C_PlantedC4", "m_flDefuseLength");    if (v.HasValue) m_flDefuseLength = v.Value;
+            v = GetClassOffset(root, "C_PlantedC4", "m_flDefuseCountDown"); if (v.HasValue) m_flDefuseCountDown = v.Value;
 
             return true;
         }

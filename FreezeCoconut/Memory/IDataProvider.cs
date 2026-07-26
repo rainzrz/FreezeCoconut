@@ -1,21 +1,25 @@
 using System;
+using System.Numerics;
+
+namespace FreezeCoconut.Memory;
 
 /// <summary>
-/// Interface que abstrai a leitura de memória do processo alvo.
-/// Permite trocar entre RPM (ReadProcessMemory), driver kernel, etc.
+/// Abstrai a leitura de memória do processo alvo. Permite trocar a implementação
+/// (RPM/ReadProcessMemory, driver kernel, etc.) sem afetar as camadas superiores.
 /// </summary>
 public interface IDataProvider : IDisposable
 {
     string Name { get; }
     bool IsAttached { get; }
+    IntPtr ClientBase { get; }
+    int ProcessId { get; }
 
     bool Attach();
     void Detach();
 
-    // Leitura genérica de memória do processo
     bool ReadMemory(IntPtr address, byte[] buffer, int size);
 
-    // Helpers tipados (implementação padrão)
+    // ── Helpers tipados (default interface methods) ──
     IntPtr ReadPtr(IntPtr address)
     {
         var buf = new byte[8];
@@ -30,6 +34,20 @@ public interface IDataProvider : IDisposable
         return BitConverter.ToInt32(buf, 0);
     }
 
+    float ReadFloat(IntPtr address)
+    {
+        var buf = new byte[4];
+        if (!ReadMemory(address, buf, 4)) return 0f;
+        return BitConverter.ToSingle(buf, 0);
+    }
+
+    ushort ReadUInt16(IntPtr address)
+    {
+        var buf = new byte[2];
+        if (!ReadMemory(address, buf, 2)) return 0;
+        return BitConverter.ToUInt16(buf, 0);
+    }
+
     byte ReadByte(IntPtr address)
     {
         var buf = new byte[1];
@@ -37,15 +55,12 @@ public interface IDataProvider : IDisposable
         return buf[0];
     }
 
-    bool ReadBool(IntPtr address)
-    {
-        return ReadByte(address) != 0;
-    }
+    bool ReadBool(IntPtr address) => ReadByte(address) != 0;
 
     Vector3 ReadVector3(IntPtr address)
     {
         var buf = new byte[12];
-        if (!ReadMemory(address, buf, 12)) return new Vector3(0, 0, 0);
+        if (!ReadMemory(address, buf, 12)) return Vector3.Zero;
         return new Vector3(
             BitConverter.ToSingle(buf, 0),
             BitConverter.ToSingle(buf, 4),
@@ -59,8 +74,4 @@ public interface IDataProvider : IDisposable
         int len = Array.IndexOf(buf, (byte)0);
         return len > 0 ? System.Text.Encoding.UTF8.GetString(buf, 0, len) : string.Empty;
     }
-
-    // Info do processo (base de client.dll, handle, pid)
-    IntPtr ClientBase { get; }
-    int ProcessId { get; }
 }

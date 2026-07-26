@@ -1,0 +1,103 @@
+<p align="center">
+  <b>Painel React</b>
+</p>
+<p align="center">
+  A interface de controle em React, com tema de cor livre e cards por recurso.
+</p>
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/layout-dashboard.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> O que faz
+
+O painel é uma aplicação React que roda dentro do WebView2. Espelha o estado do overlay, deixa o usuário ajustar tudo e envia as mudanças para o C# pela ponte. Também oferece um seletor de cor que muda o visual do painel inteiro em tempo real. O código-fonte fica em `panel-ui/` e é buildado para a pasta que o overlay serve.
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/folder-tree.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Estrutura
+
+| Pasta | Conteúdo |
+|---|---|
+| `panel-ui/src/bridge/` | Hook que fala com a ponte via mensagens |
+| `panel-ui/src/theme/` | Derivação de paleta a partir de uma cor e aplicação do tema |
+| `panel-ui/src/components/ui/` | Componentes visuais reutilizáveis |
+| `panel-ui/src/features/` | Cards, um por grupo de configuração |
+| `panel-ui/src/lib/` | Utilidades pequenas |
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/cable.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> useBridge
+
+O hook central. Guarda o estado espelhado, os metadados, o log e a lista de perfis. Escuta as mensagens vindas do C# e oferece funções para alterar configurações, salvar e aplicar perfis e mudar hotkeys. Fora do WebView2, num navegador comum, ele usa dados de exemplo, o que permite desenvolver o visual sem o app C# rodando.
+
+A forma das mensagens é a mesma descrita em [panel-bridge.md](panel-bridge.md).
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/palette.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Tema livre
+
+A partir de uma única cor de acento, o tema deriva tons e variações e as aplica como variáveis de estilo na raiz da página. Como todos os componentes consomem essas variáveis, mudar a cor base repinta o painel inteiro na hora. A cor escolhida é enviada ao C# e persistida junto das configurações.
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/component.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Componentes
+
+Conjunto enxuto, só o que o painel usa.
+
+| Componente | Uso |
+|---|---|
+| Card | Contêiner de cada seção |
+| Toggle | Interruptor ligado e desligado |
+| Slider | Ajuste de valor com trilho |
+| SegmentedControl | Escolha entre poucas opções |
+| Button | Ações |
+| Badge | Selo de status |
+| ColorPicker | Seleção de cor |
+| Toast | Aviso passageiro |
+| Skeleton | Espaço reservado enquanto carrega |
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/square-stack.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Cards
+
+Cada card cobre um grupo. O layout se reorganiza sozinho conforme a largura da janela.
+
+| Card | Controla |
+|---|---|
+| Visibility | Overlay, inimigos, aliados |
+| Info | Marcador, HP, armadura, nome, arma, distância, fade, skeleton, box, bomb timer |
+| Appearance | Marcador, tamanho, opacidade, distância, cores, estilo e cor do box |
+| Radar | Ligar o radar, tamanho, zoom |
+| Profiles | Salvar, aplicar e remover presets |
+| Hotkeys | Mapear teclas a ações |
+| Theme | Seletor da cor de acento |
+| Log | Linhas de log do overlay |
+
+O card de hotkeys captura a tecla pressionada e a traduz para o código que o C# usa. Essa tradução está em `panel-ui/src/lib/keys.ts`.
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/hammer.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Build
+
+O Vite compila o painel para a pasta `FreezeCoconut/WebUI/`, com caminhos relativos para funcionar sob o host virtual. Essa pasta é versionada, então o executável roda sem exigir Node no computador do usuário. O build do C# tenta rodar o build do painel automaticamente quando o Node existe, e usa a pasta já pronta quando não existe.
+
+```bash
+cd panel-ui
+npm install
+npm run build
+```
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/link.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Conexões
+
+| Relação | Componente |
+|---|---|
+| Conversa com | [PanelBridge](panel-bridge.md) |
+| Reflete | [OverlaySettings](settings.md) |
+| Comanda | [ProfileStore](profiles.md), [HotkeyService](hotkeys.md) |
+
+<br>
+
+<p align="center">
+  <sub>Voltar ao <a href="README.md">índice</a></sub>
+</p>
