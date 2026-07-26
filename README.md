@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Game-CS2-10B981?style=for-the-badge&logo=steam&logoColor=white" alt="CS2" />
 </div>
 
-> **⚠️ Aviso:** Este projeto foi desenvolvido **exclusivamente para fins educacionais e de estudo**. O objetivo é aprender sobre leitura de memória de processos, renderização com Direct2D e arquitetura de overlays em C#. 
+> **Aviso:** Este projeto foi desenvolvido **exclusivamente para fins educacionais e de estudo**. O objetivo é aprender sobre leitura de memória de processos, renderização com Direct2D e arquitetura de overlays em C#. 
 
 <br>
 
@@ -91,6 +91,20 @@ Arquitetura em camadas (`Core` / `Memory` / `Game` / `State` / `Rendering` / `Se
 **Hotkeys padrão** (todas editáveis no painel): **F7** skeleton · **F8** box · **F9** radar · **F10** modo limpo · **F11** próximo perfil · **+/−** ajusta a distância. No painel você pode remapear as teclas e escolher a ação (toggles ou ajuste de valores).
 
 > Os offsets são buscados de repositórios públicos no GitHub e armazenados em cache local. Em caso de atualização do jogo, reinicie o overlay.
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/book-open.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Documentação
+
+Documentação modular em [`docs/`](docs/README.md), um arquivo por componente. Comece pela [arquitetura](docs/arquitetura.md) para a visão geral das camadas e do fluxo de dados.
+
+| Área | Documentos |
+|---|---|
+| Memória | [memory](docs/memory.md), [offsets](docs/offsets.md), [entity-reader](docs/entity-reader.md), [snapshots](docs/snapshots.md) |
+| Renderização | [overlay-window](docs/overlay-window.md), [esp-scene](docs/esp-scene.md), [utils](docs/utils.md) |
+| Estado | [settings](docs/settings.md), [hotkeys](docs/hotkeys.md), [profiles](docs/profiles.md), [services](docs/services.md) |
+| Painel | [panel-bridge](docs/panel-bridge.md), [panel-ui](docs/panel-ui.md) |
+| Geral | [arquitetura](docs/arquitetura.md), [ciclo-de-vida](docs/ciclo-de-vida.md) |
 
 <br>
 
