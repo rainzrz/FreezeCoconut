@@ -1,0 +1,48 @@
+==== 0x1815af655 (func FUN_1815af600 @ 1815af600)
+   1815af62d  MOV RCX,qword ptr [0x18270c680]
+   1815af634  TEST RCX,RCX
+   1815af637  JZ 0x1815af660
+   1815af639  CALL 0x1815bd640
+   1815af63e  MOV RCX,qword ptr [0x18270c680]
+   1815af645  TEST RCX,RCX
+   1815af648  JZ 0x1815af655
+   1815af64a  MOV RAX,qword ptr [RCX]
+   1815af64d  MOV EDX,0x1
+   1815af652  CALL qword ptr [RAX + 0x50]
+  >1815af655  MOV qword ptr [0x18270c680],0x0
+   1815af660  ADD RSP,0x28
+   1815af664  RET
+   1815af670  MOV qword ptr [RSP + 0x8],RBX
+   1815af675  MOV qword ptr [RSP + 0x18],R8
+==== 0x1815b8bd9 (func FUN_1815b8bd0 @ 1815b8bd0)
+   1815b8bb7  CALL qword ptr [RAX + 0x78]
+   1815b8bba  LEA RBX,[RBX + 0x10]
+   1815b8bbe  SUB RDI,0x1
+   1815b8bc2  JNZ 0x1815b8ba0
+   1815b8bc4  MOV RBX,qword ptr [RSP + 0x30]
+   1815b8bc9  ADD RSP,0x20
+   1815b8bcd  POP RDI
+   1815b8bce  RET
+   1815b8bd0  MOVZX EAX,byte ptr [RSP + 0x28]
+   1815b8bd5  MOV byte ptr [RSP + 0x28],AL
+  >1815b8bd9  MOV qword ptr [0x18270c680],RCX
+   1815b8be0  JMP 0x1815b4b80
+   1815b8bf0  MOV qword ptr [RSP + 0x8],RBX
+   1815b8bf5  PUSH RDI
+   1815b8bf6  SUB RSP,0x20
+==== 0x1815add80 (func FUN_1815add30 @ 1815add30)
+   1815add5e  MOV RBP,RCX
+   1815add61  TEST R10D,R10D
+   1815add64  JG 0x1815add99
+   1815add66  MOV ECX,0x2120
+   1815add6b  CALL 0x180c282d0
+   1815add70  TEST RAX,RAX
+   1815add73  JZ 0x1815add7d
+   1815add75  MOV RCX,RAX
+   1815add78  CALL 0x1815a8a90
+   1815add7d  MOV R9D,EDI
+  >1815add80  MOV qword ptr [0x18270c680],RAX
+   1815add87  MOV R8D,ESI
+   1815add8a  MOV byte ptr [RSP + 0x20],BL
+   1815add8e  MOV RDX,RBP
+   1815add91  MOV RCX,RAX

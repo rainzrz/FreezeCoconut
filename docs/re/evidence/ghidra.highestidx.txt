@@ -1,0 +1,41 @@
+==== 0x1809f2f6d (func FUN_1809f2f40 @ 1809f2f40)
+   1809f2edc  ADD RDI,0x18
+   1809f2ee0  SUB RBP,0x1
+   1809f2ee4  JNZ 0x1809f2e43
+   1809f2eea  MOV RSI,qword ptr [RSP + 0x50]
+   1809f2eef  MOV RBX,qword ptr [RSP + 0x40]
+   1809f2ef4  MOV RBP,qword ptr [RSP + 0x48]
+   1809f2ef9  MOV RDI,qword ptr [RSP + 0x58]
+   1809f2efe  ADD RSP,0x30
+   1809f2f02  POP R14
+   1809f2f04  RET
+   1809f2f10  CMP DL,0x1
+   1809f2f13  JNZ 0x1809f2f22
+   1809f2f15  MOV EAX,dword ptr [RCX + 0x2124]
+   1809f2f1b  ADD EAX,dword ptr [RCX + 0x2120]
+   1809f2f21  RET
+   1809f2f22  MOV EAX,dword ptr [RCX + 0x2120]
+   1809f2f28  RET
+   1809f2f30  RET 0x0
+   1809f2f40  MOV qword ptr [RSP + 0x10],RSI
+   1809f2f45  PUSH RDI
+   1809f2f46  SUB RSP,0x20
+   1809f2f4a  MOV R9D,0x7fff
+   1809f2f50  MOV EAX,R8D
+   1809f2f53  AND EAX,R9D
+   1809f2f56  MOV RSI,RDX
+   1809f2f59  CMP R8D,-0x1
+   1809f2f5d  MOV RDI,RCX
+   1809f2f60  CMOVNZ R9D,EAX
+   1809f2f64  CMP R9D,0x4000
+   1809f2f6b  JNC 0x1809f2f7a
+  >1809f2f6d  INC dword ptr [RCX + 0x2120]
+   1809f2f73  TEST RDX,RDX
+   1809f2f76  JZ 0x1809f2fce
+   1809f2f78  JMP 0x1809f2f95
+   1809f2f7a  TEST RSI,RSI
+   1809f2f7d  JZ 0x1809f2fce
+   1809f2f7f  MOV RAX,qword ptr [RDX]
+   1809f2f82  MOV RCX,RSI
+   1809f2f85  CALL qword ptr [RAX + 0x360]
+   1809f2f8b  TEST AL,AL
