@@ -94,6 +94,11 @@ const DEFAULT_META: Meta = {
 const wv = (window as any).chrome?.webview;
 export const IS_EMBEDDED = !!wv;
 
+/** Avisa o host que há modal/drawer/menu aberto (o host então não fecha o app no ESC). */
+export function notifyHostOverlay(open: boolean) {
+  if (IS_EMBEDDED) wv.postMessage({ type: "uiOverlay", open });
+}
+
 export function useBridge() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [meta, setMeta] = useState<Meta>(DEFAULT_META);

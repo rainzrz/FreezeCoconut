@@ -32,7 +32,11 @@ public partial class ControlPanelWindow : Window
         BtnMax.Click += (_, _) => ToggleMaximize();
         BtnMin.Click += (_, _) => WindowState = WindowState.Minimized;
         BtnClose.Click += (_, _) => Close();
-        KeyDown += (_, e) => { if (e.Key == Key.Escape) Close(); };
+        KeyDown += (_, e) =>
+        {
+            // ESC fecha o painel, exceto quando a página está com uma camada aberta.
+            if (e.Key == Key.Escape && _bridge?.PageOverlayOpen != true) Close();
+        };
 
         Loaded += OnLoaded;
     }
@@ -75,7 +79,31 @@ public partial class ControlPanelWindow : Window
         Web.CoreWebView2.Settings.IsZoomControlEnabled = false;
 
         _bridge = new PanelBridge(Web, _settings, _profiles);
-        Web.CoreWebView2.Navigate("https://app.local/index.html");
+
+        // Modo dev (dev.bat): carrega o servidor do Vite com HMR em vez do WebUI buildado.
+        if (TryGetDevServerUrl(out var devUrl))
+        {
+            Web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true; // "Inspecionar"
+            Web.CoreWebView2.Settings.AreDevToolsEnabled = true;            // F12
+            Web.CoreWebView2.Navigate(devUrl.AbsoluteUri);
+        }
+        else
+        {
+            Web.CoreWebView2.Navigate("https://app.local/index.html");
+        }
+    }
+
+    // Só aceita http(s) em loopback: a ponte dá à página escrita total no OverlaySettings.
+    private static bool TryGetDevServerUrl(out Uri url)
+    {
+        url = null!;
+        string? raw = Environment.GetEnvironmentVariable("FC_DEV_URL");
+        if (string.IsNullOrWhiteSpace(raw)) return false;
+        if (!Uri.TryCreate(raw, UriKind.Absolute, out var u)) return false;
+        if (u.Scheme != Uri.UriSchemeHttp && u.Scheme != Uri.UriSchemeHttps) return false;
+        if (!u.IsLoopback) return false;
+        url = u;
+        return true;
     }
 
     /// <summary>Empurra uma linha de log para a UI web (via ponte).</summary>

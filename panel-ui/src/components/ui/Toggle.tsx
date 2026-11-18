@@ -16,7 +16,7 @@ export function ToggleRow({
       onClick={() => onChange(!checked)}
       className={cn(
         "group flex w-full items-center justify-between rounded-xl px-3 py-2.5",
-        "transition-colors duration-200 hover:bg-white/5 focus:outline-none",
+        "transition-colors duration-200 hover:bg-fg/5",
       )}
     >
       <span className="text-[13.5px] text-txt-hi">{label}</span>
@@ -24,14 +24,14 @@ export function ToggleRow({
         <span
           className={cn(
             "relative h-6 w-11 rounded-full border transition-colors duration-200",
-            checked ? "border-accent bg-accent/20" : "border-white/10 bg-white/5",
+            checked ? "border-accent bg-accent/20" : "border-fg/10 bg-fg/5",
           )}
         >
           <motion.span
             layout
             transition={{ type: "spring", stiffness: 500, damping: 30 }}
             className={cn(
-              "absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white",
+              "absolute top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.35)]",
               checked ? "left-[23px] shadow-[0_0_12px_var(--accent)]" : "left-[3px]",
             )}
           />

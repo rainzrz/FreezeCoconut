@@ -76,6 +76,24 @@ O card de hotkeys captura a tecla pressionada e a traduz para o código que o C#
 
 <br>
 
+## <img src="https://api.iconify.design/lucide/person-standing.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Preview 3D
+
+Card fixo na coluna lateral que mostra um manequim 3D (three.js) com o ESP desenhado por cima, usando as configurações atuais. Serve para ver o efeito de cada ajuste sem abrir o jogo.
+
+| Arquivo | Papel |
+|---|---|
+| `panel-ui/src/features/preview/PlayerPreview.tsx` | Cena three.js, câmera orbital, controles do card |
+| `panel-ui/src/features/preview/esp2d.ts` | Réplica em Canvas 2D do `EspScene.cs`: mesmas fórmulas, tamanhos, cores e ordem de desenho |
+| `panel-ui/src/features/preview/humanoid.ts` | Poses do manequim (Mirando, Parado, Agachado, Correndo) indexadas pelos mesmos `BoneIndex` do `EntityReader` |
+
+O manequim é ilustrativo, não é o mesh nem o skeleton do CS2. O que é fiel ao overlay é o ESP: o marcador fica em `origin + 72` (como o `HeadPos` do `EntityReader`), o box vai de `origin` até `HeadPos.Z + 12` com largura `altura × 0.42`, e o fade, o alcance e as cores seguem o `EspScene`. Os mesmos bloqueios do overlay valem no preview (overlay desligado, time oculto, fora do alcance) e aparecem como aviso no canto.
+
+Controles: Inimigo/Aliado, arrastar para girar, roda para zoom, duplo clique para resetar, troca de pose, giro automático, esconder o modelo (só ESP), e valores simulados de HP, armadura, distância e arma.
+
+**Ao mudar o `EspScene.cs`, espelhe a mudança em `esp2d.ts`**, senão o preview deixa de representar o overlay.
+
+<br>
+
 ## <img src="https://api.iconify.design/lucide/hammer.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Build
 
 O Vite compila o painel para a pasta `FreezeCoconut/WebUI/`, com caminhos relativos para funcionar sob o host virtual. Essa pasta é versionada, então o executável roda sem exigir Node no computador do usuário. O build do C# tenta rodar o build do painel automaticamente quando o Node existe, e usa a pasta já pronta quando não existe.

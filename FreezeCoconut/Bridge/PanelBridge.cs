@@ -22,6 +22,13 @@ public sealed class PanelBridge
     private readonly Dispatcher _dispatcher;
     private bool _applyingFromJs;
 
+    /// <summary>
+    /// A página tem modal/drawer/menu aberto. O AcceleratorKeyPressed do WebView2
+    /// entrega o ESC ao WPF antes da página; com isto o host não fecha o app
+    /// quando o ESC deveria fechar só a camada da UI.
+    /// </summary>
+    public bool PageOverlayOpen { get; private set; }
+
     // Rótulos das ações de hotkey — devem seguir a ordem do enum HotkeyAction.
     private static readonly string[] HotkeyActionNames =
     {
@@ -77,6 +84,9 @@ public sealed class PanelBridge
                     break;
                 case "hotkeySet":
                     ApplyHotkeys(root.GetProperty("bindings"));
+                    break;
+                case "uiOverlay":
+                    PageOverlayOpen = root.GetProperty("open").GetBoolean();
                     break;
             }
         }

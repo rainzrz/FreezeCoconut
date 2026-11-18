@@ -11,10 +11,11 @@ export function ThemeCard() {
   const toastTimer = useRef<number>();
 
   return (
-    <Card delay={0.2}>
+    <Card id="theme" delay={0.2}>
       <CardHeader
         icon="✳"
         title="Tema"
+        summary={accent.toUpperCase()}
         extra={<Badge dot="accent">LIVE</Badge>}
       />
       <CardBody className="px-5 pt-1">

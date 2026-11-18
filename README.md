@@ -126,6 +126,18 @@ npm install
 npm run build   # gera os assets em ../FreezeCoconut/WebUI/
 ```
 
+### Modo desenvolvimento (recarga em tempo real)
+
+Rode `dev.bat` (pede administrador, como o `run.bat`). Ele abre o Vite numa janela e o app via `dotnet watch` em outra:
+
+| Você edita | O que acontece |
+|---|---|
+| `panel-ui/src/**` (.tsx, .css) | O painel atualiza na hora (HMR do Vite), sem rebuild e sem perder o estado do app |
+| Corpo de método em `.cs` (ex.: `EspScene.Draw`) | Hot Reload aplica no processo vivo; o overlay já desenha com o código novo no próximo frame |
+| Mudança estrutural em `.cs` (campo, propriedade, assinatura nova) | O app reinicia sozinho (`DOTNET_WATCH_RESTART_ON_RUDE_EDIT=1`) |
+
+No modo dev o painel aceita F12 e "Inspecionar" (DevTools). As variáveis que o script define: `FC_DEV=1` (pula o `npm run build` no build C#) e `FC_DEV_URL` (URL do Vite; só loopback é aceito).
+
 <br>
 
 <p align="center">

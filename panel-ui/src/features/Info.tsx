@@ -5,8 +5,15 @@ import type { Bridge } from "./types";
 export function Info({ bridge }: { bridge: Bridge }) {
   const { settings, set } = bridge;
   return (
-    <Card delay={0.1}>
-      <CardHeader icon="◉" title="Informações" />
+    <Card id="info" delay={0.1}>
+      <CardHeader
+        icon="◉"
+        title="Informações"
+        summary={`${[
+          settings.ShowMarker, settings.ShowHpBar, settings.ShowArmor, settings.ShowName, settings.ShowWeapon,
+          settings.ShowDistance, settings.DistanceFade, settings.ShowSkeleton, settings.ShowBox, settings.ShowBombTimer,
+        ].filter(Boolean).length}/10 ativos`}
+      />
       <CardBody className="space-y-0.5">
         <ToggleRow label="Marcador" checked={settings.ShowMarker} onChange={(v) => set("ShowMarker", v)} />
         <ToggleRow label="Barra de HP" checked={settings.ShowHpBar} onChange={(v) => set("ShowHpBar", v)} />

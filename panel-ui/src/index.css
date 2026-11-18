@@ -2,13 +2,58 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+/* ── Design tokens ──────────────────────────────────────────────────────────
+   Cores neutras como trios RGB (para o Tailwind aplicar alpha: bg-fg/5).
+   O acento (--accent*) é derivado em runtime de uma única cor (theme/palette.ts).
+   Tema: [data-theme="dark" | "light"] no <html>, aplicado pelo ThemeProvider. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: 11 11 15;
+  --bg-elev: 23 23 31;          /* superfícies sólidas (menus, selects) */
+  --fg: 255 255 255;            /* base para bordas/realces translúcidos */
+  --txt-hi: 245 246 250;
+  --txt-mid: 160 164 178;
+  --txt-lo: 96 101 116;
+  --glass-bg: rgba(255, 255, 255, 0.04);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --scrim: rgba(5, 5, 8, 0.55);
+  --shadow-card: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --shadow-pop: 0 24px 70px rgba(0, 0, 0, 0.6);
+  --ambient-tint: rgba(139, 92, 246, 0.12);
+
   --accent: #ff4fd8;
   --accent-2: #8b5cf6;
   --accent-soft: rgba(255, 79, 216, 0.35);
   --accent-fg: #ffffff;
   --grad: linear-gradient(135deg, #ff4fd8 0%, #8b5cf6 100%);
   --line: rgba(255, 120, 230, 0.18);
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 150ms;
+  --dur: 220ms;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: 244 245 250;
+  --bg-elev: 255 255 255;
+  --fg: 20 22 34;
+  --txt-hi: 20 22 34;
+  --txt-mid: 82 88 108;
+  --txt-lo: 132 138 156;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-border: rgba(20, 22, 34, 0.09);
+  --scrim: rgba(30, 32, 48, 0.28);
+  --shadow-card: 0 8px 28px rgba(30, 34, 60, 0.1);
+  --shadow-card-hover: 0 14px 38px rgba(30, 34, 60, 0.16);
+  --shadow-pop: 0 24px 60px rgba(30, 34, 60, 0.22);
+  --ambient-tint: rgba(139, 92, 246, 0.1);
 }
 
 @layer base {
@@ -19,33 +64,69 @@
   }
   body {
     margin: 0;
-    background: #0b0b0f;
-    color: #f5f6fa;
-    font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif;
+    background: rgb(var(--bg));
+    color: rgb(var(--txt-hi));
+    font-family: "Plus Jakarta Sans", Inter, "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     user-select: none;
     overflow: hidden;
+    transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  input,
+  textarea {
+    user-select: text;
   }
 
-  /* Scrollbar sutil */
+  /* Anel de foco só para teclado; clique de mouse não mostra anel. */
+  :where(button, a, input, select, textarea, summary, [tabindex], [role="button"]):focus {
+    outline: none;
+  }
+  :where(button, a, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 5px var(--accent-soft);
+  }
+
+  /* Estados padrão de qualquer botão. */
+  button {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--dur-fast);
+    transition-timing-function: var(--ease);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgb(var(--fg) / 0.14);
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgb(var(--fg) / 0.24);
   }
 }
 
 @layer utilities {
   .glass {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
     backdrop-filter: blur(20px) saturate(1.2);
+  }
+  .glass-strong {
+    background: rgb(var(--bg-elev) / 0.82);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(24px) saturate(1.3);
   }
   .grad-accent {
     background-image: var(--grad);
@@ -61,7 +142,7 @@
   }
 }
 
-/* Thumb do slider (neon glow) */
+/* Thumb do slider */
 .slider-input::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 16px;
@@ -71,10 +152,20 @@
   border: 2px solid var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft);
   cursor: pointer;
-  transition: box-shadow 0.15s ease;
+  transition: box-shadow var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
 }
 .slider-input:hover::-webkit-slider-thumb {
   box-shadow: 0 0 0 6px var(--accent-soft);
+}
+.slider-input:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+.slider-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.slider-input:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgb(var(--bg)), 0 0 0 6px var(--accent);
 }
 
 /* Fundo ambiente com glow radial animado */
@@ -82,7 +173,7 @@
   position: fixed;
   inset: 0;
   z-index: -2;
-  background: radial-gradient(120% 80% at 20% -10%, rgba(139, 92, 246, 0.12) 0%, #0b0b0f 45%, #0b0b0f 100%);
+  background: radial-gradient(120% 80% at 20% -10%, var(--ambient-tint) 0%, rgb(var(--bg)) 45%, rgb(var(--bg)) 100%);
 }
 .ambient::after {
   content: "";
@@ -96,11 +187,25 @@
   opacity: 0.6;
   animation: drift 16s ease-in-out infinite alternate;
 }
+[data-theme="light"] .ambient::after {
+  opacity: 0.35;
+}
 @keyframes drift {
   0% {
     transform: translate(-8%, 0) scale(1);
   }
   100% {
     transform: translate(18%, 12%) scale(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }
