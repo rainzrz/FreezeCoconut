@@ -62,8 +62,8 @@ A arma equipada não é lida direto: é uma cadeia de ponteiros a partir do pawn
 
 | Passo | Campo |
 |---|---|
-| 1 | Lê o handle da arma ativa no pawn |
-| 2 | Resolve o handle para a entidade da arma na lista |
+| 1 | Lê o ponteiro `m_pWeaponServices` no pawn (`CPlayer_WeaponServices`) |
+| 2 | Lê o handle `m_hActiveWeapon` dentro do weapon services e resolve para a entidade da arma |
 | 3 | Soma os offsets do gerenciador de atributos, do item e do índice de definição |
 | 4 | Lê o índice e traduz pela tabela em [WeaponNames](offsets.md) |
 
@@ -73,9 +73,9 @@ Se qualquer elo falhar, a arma volta como texto vazio e nenhum nome é mostrado.
 
 ## <img src="https://api.iconify.design/lucide/bomb.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Leitura da bomba
 
-O método `ReadBomb` usa o ponteiro global da lista de bombas plantadas. Pega a primeira bomba, confirma que está armada e lê os campos de tempo e defuse. Se não houver bomba armada, retorna nulo e o timer simplesmente não aparece. O resultado é um [BombSnapshot](snapshots.md).
+O método `ReadBomb` lê o global `dwPlantedC4`, que guarda o próprio ponteiro da primeira `C_PlantedC4` (cabeça de uma lista ligada, próxima em `+0x1280`; ver [re/c4-e-globalvars.md](re/c4-e-globalvars.md)). Percorre no máximo 4 nós, usa a primeira bomba armada e lê os campos de tempo e defuse. Se não houver bomba armada, retorna nulo e o timer simplesmente não aparece. O resultado é um [BombSnapshot](snapshots.md).
 
-O método `ReadCurTime` lê o tempo atual do servidor a partir das variáveis globais. Esse valor é necessário para transformar o instante de explosão da bomba em segundos restantes.
+O método `ReadCurTime` lê o tempo atual do servidor em `CGlobalVarsBase + 0x30` (em `+0x34` fica o frametime) e descarta valores não finitos ou fora de faixa; nesse caso o timer da bomba não é desenhado. Esse valor é necessário para transformar o instante de explosão da bomba em segundos restantes.
 
 <br>
 

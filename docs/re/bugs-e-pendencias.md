@@ -1,17 +1,17 @@
 # Bugs achados e questões em aberto
 
-## Bugs no FreezeCoconut (não corrigidos — etapa de estudo)
+## Bugs no FreezeCoconut
 
-Ordem por impacto. Nenhum foi alterado no código ainda.
+Ordem por impacto. **Bugs 1–4 corrigidos em 2026-11-18** (testes isolados com o `client.dll` real e memória simulada: 16/16; **não verificados no jogo**). O 5 continua aberto.
 
-### 1. Globais desatualizados para esta build
+### 1. Globais desatualizados para esta build — corrigido (`Game/GlobalResolver.cs`, `Game/SignatureScanner.cs`)
 
 - **Onde**: `Game/OffsetUpdater.cs` baixa `output/offsets.json` do a2x (build 14197, 2026-11-12).
 - **Medido**: todos os 6 globais usados mudaram na build 2000946 (17/11). Ex.: `dwEntityList` `0x2709010` → `0x270C680`. Tabela em [offsets-verificados.md](offsets-verificados.md).
 - **Efeito esperado**: leituras em endereços errados → "Players: 0", bomba ausente, view matrix lixo — até o a2x publicar a build nova.
 - **Correção sugerida**: resolver os globais por assinatura no próprio app (as 6 assinaturas casam 1 vez cada nesta build; ver `tools/re/sigscan.py`) e usar o JSON só para campos de classe. Validar que cada RVA cai em `.data` do `client.dll` antes de usar.
 
-### 2. Arma ativa lida do lugar errado
+### 2. Arma ativa lida do lugar errado — corrigido (`EntityReader.ReadActiveWeapon`, `OffsetUpdater.m_pWeaponServices`)
 
 - **Onde**: `Game/EntityReader.cs`, `ReadActiveWeapon`: `ReadInt32(pawn + m_hActiveWeapon)` com `m_hActiveWeapon = 0x60`.
 - **Medido**: `0x60` é o offset de `m_hActiveWeapon` dentro de **`CPlayer_WeaponServices`**, não do pawn. A cadeia é `pawn → m_pWeaponServices (0x12F0) → +0x60 → handle`.
@@ -19,14 +19,14 @@ Ordem por impacto. Nenhum foi alterado no código ainda.
 - **Efeito esperado**: nome de arma vazio ou errado no ESP.
 - **Correção sugerida**: adicionar `m_pWeaponServices` (classe `C_BasePlayerPawn`), ler o ponteiro, validar, e ler o handle em `+m_hActiveWeapon` (classe `CPlayer_WeaponServices`).
 
-### 3. C4 plantada lida como `CUtlVector`
+### 3. C4 plantada lida como `CUtlVector` — corrigido (`EntityReader.ReadBomb`, `OffsetUpdater.OFF_PLANTEDC4_NEXT`)
 
 - **Onde**: `EntityReader.ReadBomb`: `vecData = ReadPtr(client + dwPlantedC4); c4 = ReadPtr(vecData)`.
 - **Medido**: o global já é o `C_PlantedC4*` (cabeça de lista ligada, next em `+0x1280`). O segundo `ReadPtr` lê a **vtable**. Ver [c4-e-globalvars.md](c4-e-globalvars.md).
 - **Efeito esperado**: bomb timer nunca aparece (ou aparece com lixo).
 - **Correção sugerida**: `c4 = ReadPtr(client + dwPlantedC4)`; opcionalmente iterar `c4 = ReadPtr(c4 + 0x1280)` e pegar a que tem `m_bBombTicking`.
 
-### 4. `curtime` no offset errado
+### 4. `curtime` no offset errado — corrigido (`OFF_GLOBALVARS_CURTIME = 0x30` + validação)
 
 - **Onde**: `OffsetUpdater.OFF_GLOBALVARS_CURTIME = 0x34` ("estável em 0x34").
 - **Medido**: `+0x30` é curtime (347 usos, comparações e subtrações), `+0x34` é frametime (multiplicações). Ver [c4-e-globalvars.md](c4-e-globalvars.md).
