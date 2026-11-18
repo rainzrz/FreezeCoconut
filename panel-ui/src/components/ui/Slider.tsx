@@ -26,7 +26,7 @@ export function SliderRow({
       </div>
       <div className="relative flex h-5 items-center">
         {/* trilho */}
-        <div className="absolute h-1.5 w-full rounded-full bg-white/5 border border-white/10" />
+        <div className="absolute h-1.5 w-full rounded-full bg-fg/5 border border-fg/10" />
         {/* preenchido */}
         <div
           className="absolute h-1.5 rounded-full grad-accent"

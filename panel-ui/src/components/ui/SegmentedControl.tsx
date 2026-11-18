@@ -15,21 +15,22 @@ export function SegmentedControl({
       {options.map((opt, i) => (
         <button
           key={opt}
+          title={opt}
           type="button"
           onClick={() => onChange(i)}
           className={cn(
-            "relative rounded-lg px-2 py-2 text-xs transition-colors duration-150",
+            "relative min-w-0 rounded-lg px-1 py-2 text-xs transition-colors duration-150",
             value === i ? "text-txt-hi" : "text-txt-mid hover:text-txt-hi",
           )}
         >
           {value === i && (
             <motion.span
               layoutId="seg-active"
-              className="absolute inset-0 rounded-lg bg-white/10 shadow-[0_2px_8px_rgba(0,0,0,0.3)]"
+              className="absolute inset-0 rounded-lg bg-fg/10 shadow-[0_2px_8px_rgba(0,0,0,0.3)]"
               transition={{ type: "spring", stiffness: 500, damping: 35 }}
             />
           )}
-          <span className="relative">{opt}</span>
+          <span className="relative block truncate">{opt}</span>
         </button>
       ))}
     </div>

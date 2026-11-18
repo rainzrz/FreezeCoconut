@@ -1,81 +1,137 @@
-import { motion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import { ToastProvider } from "./components/ui/Toast";
 import { useBridge } from "./bridge/useBridge";
-import { Badge } from "./components/ui/Badge";
-import { Button } from "./components/ui/Button";
-import { Visibility } from "./features/Visibility";
-import { Info } from "./features/Info";
-import { Appearance } from "./features/Appearance";
-import { Radar } from "./features/Radar";
-import { Profiles } from "./features/Profiles";
-import { Hotkeys } from "./features/Hotkeys";
-import { ThemeCard } from "./features/ThemeCard";
-import { LogCard } from "./features/LogCard";
+import { CommandPalette } from "./features/CommandPalette";
+import { LogDrawer } from "./features/LogDrawer";
+import type { Bridge } from "./features/types";
+import { Sidebar } from "./layout/Sidebar";
+import { Topbar } from "./layout/Topbar";
+import { AppFooter } from "./layout/AppFooter";
+import { NavProvider, PAGES, useNav, type PageId } from "./nav/NavProvider";
+import { Overview } from "./pages/Overview";
+import { EspPage, HotkeysPage, LogPage, ProfilesPage, RadarPage, ThemePage } from "./pages/Pages";
+import { ShortcutsModal } from "./pages/parts";
 
 export function App() {
   const bridge = useBridge();
-  const { settings, set } = bridge;
-
   return (
-    <ThemeProvider
-      initialAccent={settings.AccentColor}
-      onAccentChange={(hex) => set("AccentColor", hex)}
-    >
-      <ToastProvider>
-        <div className="ambient" />
-
-        {/* Shell responsivo: hero à esquerda, grid de cards à direita.
-            Em telas estreitas, empilha (hero em cima, cards embaixo). */}
-        <div className="h-screen overflow-y-auto">
-          <div className="mx-auto flex min-h-full max-w-[1400px] flex-col gap-6 p-6 lg:flex-row lg:gap-8 lg:p-8">
-
-            {/* ── HERO / brand (coluna lateral) ── */}
-            <motion.aside
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4 }}
-              className="shrink-0 lg:w-[300px] lg:sticky lg:top-0 lg:self-start"
-            >
-              <Badge dot="live" className="mb-5">
-                ESP ATIVO · CS2 OVERLAY
-              </Badge>
-              <h1 className="text-[clamp(30px,4vw,44px)] font-light leading-[1.08] tracking-tight">
-                Domine cada <span className="font-black text-grad">frame</span>{" "}
-                <span className="text-txt-mid">do jogo</span>
-              </h1>
-              <p className="mt-4 max-w-sm text-[13px] leading-relaxed text-txt-mid">
-                Configure o overlay em tempo real. Cada ajuste reflete instantaneamente sobre o CS2.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-2.5">
-                <Button variant="primary" onClick={() => set("ShowOverlay", !settings.ShowOverlay)}>
-                  F5 · Alternar overlay
-                </Button>
-                <Button variant="ghost">F6 · Fechar</Button>
-              </div>
-
-              <p className="mt-8 hidden text-[10.5px] text-txt-lo lg:block">
-                Arraste as bordas para redimensionar · ESC fecha
-              </p>
-            </motion.aside>
-
-            {/* ── GRID de cards (se reorganiza sozinho conforme a largura) ── */}
-            <main className="grid flex-1 auto-rows-min content-start gap-4 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
-              <Visibility bridge={bridge} />
-              <Info bridge={bridge} />
-              <Appearance bridge={bridge} />
-              <Radar bridge={bridge} />
-              <Profiles bridge={bridge} />
-              <ThemeCard />
-              <Hotkeys bridge={bridge} />
-              {/* Log ocupa a linha inteira do grid */}
-              <div className="[grid-column:1/-1]">
-                <LogCard log={bridge.log} ready={bridge.ready} />
-              </div>
-            </main>
-          </div>
-        </div>
-      </ToastProvider>
+    <ThemeProvider initialAccent={bridge.settings.AccentColor} onAccentChange={(hex) => bridge.set("AccentColor", hex)}>
+      <MotionConfig reducedMotion="user">
+        <ToastProvider>
+          <NavProvider>
+            <Shell bridge={bridge} />
+          </NavProvider>
+        </ToastProvider>
+      </MotionConfig>
     </ThemeProvider>
   );
+}
+
+function Shell({ bridge }: { bridge: Bridge }) {
+  const { page, go, back, forward } = useNav();
+  const [scrolled, setScrolled] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const mainRef = useRef<HTMLDivElement>(null);
+
+  const openPalette = useCallback(() => setPaletteOpen(true), []);
+  const closePalette = useCallback(() => setPaletteOpen(false), []);
+  const openLog = useCallback(() => setLogOpen(true), []);
+  const closeLog = useCallback(() => setLogOpen(false), []);
+  const openShortcuts = useCallback(() => setShortcutsOpen(true), []);
+  const closeShortcuts = useCallback(() => setShortcutsOpen(false), []);
+
+  // Nova página começa do topo.
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+    setScrolled(false);
+  }, [page]);
+
+  // Atalhos globais do painel.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && !e.ctrlKey && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        if (e.key === "ArrowLeft") back();
+        else forward();
+        return;
+      }
+      if (!e.ctrlKey || e.altKey || e.metaKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "k") {
+        e.preventDefault();
+        setLogOpen(false);
+        setPaletteOpen((o) => !o);
+      } else if (k === "l") {
+        e.preventDefault();
+        setPaletteOpen(false);
+        setLogOpen((o) => !o);
+      } else if (/^[1-7]$/.test(k)) {
+        e.preventDefault();
+        go(PAGES[Number(k) - 1].id);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [go, back, forward]);
+
+  return (
+    <>
+      <div className="ambient" />
+      {/* app-shell fica inert quando um modal/drawer abre (Overlay.tsx). */}
+      <div id="app-shell" className="flex h-screen">
+        <Sidebar bridge={bridge} onOpenPalette={openPalette} onOpenShortcuts={openShortcuts} />
+
+        {/* Uma única rolagem: topbar (fixa), página e footer. */}
+        <div
+          ref={mainRef}
+          className="min-w-0 flex-1 overflow-y-auto scroll-smooth"
+          onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 8)}
+        >
+          <Topbar bridge={bridge} scrolled={scrolled} onOpenPalette={openPalette} onOpenLog={openLog} onOpenShortcuts={openShortcuts} />
+          <div className="mx-auto flex min-h-[calc(100vh-64px)] max-w-[1320px] flex-col px-4 sm:px-6">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.main
+                key={page}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.18, ease: [0.4, 0, 0.2, 1] }}
+                className="flex-1 py-6 short:py-4"
+              >
+                <Page id={page} bridge={bridge} />
+              </motion.main>
+            </AnimatePresence>
+            <AppFooter lastLog={bridge.log[bridge.log.length - 1]} onOpenLog={openLog} />
+          </div>
+        </div>
+      </div>
+
+      <CommandPalette open={paletteOpen} onClose={closePalette} bridge={bridge} onOpenLog={openLog} />
+      <LogDrawer open={logOpen} onClose={closeLog} log={bridge.log} ready={bridge.ready} />
+      <ShortcutsModal open={shortcutsOpen} onClose={closeShortcuts} bridge={bridge} />
+    </>
+  );
+}
+
+function Page({ id, bridge }: { id: PageId; bridge: Bridge }) {
+  switch (id) {
+    case "esp":
+      return <EspPage bridge={bridge} />;
+    case "radar":
+      return <RadarPage bridge={bridge} />;
+    case "profiles":
+      return <ProfilesPage bridge={bridge} />;
+    case "hotkeys":
+      return <HotkeysPage bridge={bridge} />;
+    case "theme":
+      return <ThemePage />;
+    case "log":
+      return <LogPage bridge={bridge} />;
+    default:
+      return <Overview bridge={bridge} />;
+  }
 }

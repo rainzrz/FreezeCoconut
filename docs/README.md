@@ -69,6 +69,14 @@ Se é a primeira vez, leia nesta ordem:
 | [panel-bridge.md](panel-bridge.md) | `PanelBridge`, protocolo postMessage, `ControlPanelWindow` |
 | [panel-ui.md](panel-ui.md) | Projeto React (`panel-ui/`), tema livre, cards, build |
 
+### Engenharia reversa do CS2
+
+| Documento | Assunto |
+|---|---|
+| [re/README.md](re/README.md) | Base de conhecimento: build analisada, método, status |
+| [re/offsets-verificados.md](re/offsets-verificados.md) | Globais e campos medidos nesta build vs. a2x vs. defaults |
+| [re/bugs-e-pendencias.md](re/bugs-e-pendencias.md) | Bugs do overlay achados pela análise e questões em aberto |
+
 <br>
 
 ## <img src="https://api.iconify.design/lucide/book-open.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Convenções

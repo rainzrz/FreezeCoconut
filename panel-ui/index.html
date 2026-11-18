@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>FreezeCoconut</title>
+    <script>
+      // Aplica o tema salvo antes do primeiro paint (evita flash claro/escuro).
+      try {
+        var m = new URLSearchParams(location.search).get("theme") || localStorage.getItem("fc.theme.mode") || "dark";
+        if (m === "system") m = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        document.documentElement.dataset.theme = m === "light" ? "light" : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

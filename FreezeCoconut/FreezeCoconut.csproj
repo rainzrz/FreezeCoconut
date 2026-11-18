@@ -31,7 +31,9 @@
        Roda cedo (BeforeTargets=PrepareForBuild) para que o <Content> abaixo
        enxergue os arquivos com hash já atualizados pelo Vite. Condicional ao
        npm existir; senão usa o WebUI/ commitado (build C# nunca quebra). -->
-  <Target Name="BuildPanelUI" BeforeTargets="PrepareForBuild">
+  <!-- FC_DEV=1 (dev.bat): o painel vem do servidor do Vite, então não rebuilda o
+       WebUI a cada ciclo do dotnet watch (seria lento e inútil). -->
+  <Target Name="BuildPanelUI" BeforeTargets="PrepareForBuild" Condition="'$(FC_DEV)' != '1'">
     <PropertyGroup>
       <PanelUiDir>$(MSBuildProjectDirectory)\..\panel-ui</PanelUiDir>
     </PropertyGroup>

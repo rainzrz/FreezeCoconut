@@ -1,0 +1,367 @@
+[
+ {
+  "domain": "entity-system",
+  "question": "Offset +0x2120 incrementado em FUN_1809f2f40 (a2x 'dwGameEntitySystem_highestEntityIndex') e contador de entidades em rede (indice < 0x4000) e RCX e o CGameEntitySystem, dado que o construtor aloca exatamente 0x2120 bytes?",
+  "result": {
+   "result": {
+    "unknown_id": "unk_dbe0e7142fdee84de3ae8b69775815776e6d37257180e2b3ef548348ddfe3f0d",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "Offset +0x2120 incrementado em FUN_1809f2f40 (a2x 'dwGameEntitySystem_highestEntityIndex') e contador de entidades em rede (indice < 0x4000) e RCX e o CGameEntitySystem, dado que o construtor aloca exatamente 0x2120 bytes?",
+    "status": "open",
+    "severity": "low",
+    "domain": "entity-system",
+    "supporting_evidence_ids": [
+     "ev_4e3912f2f02d53037991dc3c489f51a346ef7bac7102a783d4b53ce87d5f4997",
+     "ev_d857097ae56aa9590d0924d8f2540161f70c85f5349d5b6c667e57770a2197f2"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "observed",
+    "required_environment": null,
+    "recommended_probes": [
+     {
+      "operation": "procedure_callers",
+      "rationale": "identificar o tipo do objeto em RCX nos chamadores de 0x1809f2f40"
+     },
+     {
+      "operation": "runtime-memory-read",
+      "rationale": "comparar [sistema+0x2120] com o maior indice ocupado"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_bdedc8efe61f086315d49156eddf205c3c2c9f8eb77815449dedea0efd7866d9"
+    ],
+    "revision_digest": "708bce297ece64ddced42984a5a9f33a8c9acb60d77a18edbeda30ca4e40b106"
+   }
+  }
+ },
+ {
+  "domain": "schema",
+  "question": "Offsets nesta build de C_BaseEntity.m_pGameSceneNode, CGameSceneNode.m_vecAbsOrigin, CSkeletonInstance.m_modelState, C_CSPlayerPawn.m_ArmorValue, C_AttributeContainer.m_Item, C_PlantedC4.m_flDefuseLength (terceiro padrao de registro ainda nao decodificado).",
+  "result": {
+   "result": {
+    "unknown_id": "unk_2d41f42dd5b0e942544d05ae2399a2a96687c20b336cf9718c2d94fbcbeeb6cc",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "Offsets nesta build de C_BaseEntity.m_pGameSceneNode, CGameSceneNode.m_vecAbsOrigin, CSkeletonInstance.m_modelState, C_CSPlayerPawn.m_ArmorValue, C_AttributeContainer.m_Item, C_PlantedC4.m_flDefuseLength (terceiro padrao de registro ainda nao decodificado).",
+    "status": "open",
+    "severity": "high",
+    "domain": "schema",
+    "supporting_evidence_ids": [
+     "ev_febae354ef82900e5d9a3e1c402dab3ec2af3034d302b775a587cef2666655a2"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "observed",
+    "required_environment": null,
+    "recommended_probes": [
+     {
+      "operation": "read_function_instructions",
+      "rationale": "decodificar o registro em 0x1804d608b/0x1804e1a56 (m_modelState) e equivalentes"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_32f4fc0a3c2cd72626904301b95ce348903c9b4d59e1a032240725112ccbe868"
+    ],
+    "revision_digest": "27c769e71f9a430283794eba39865b3161fc8ffe3d43717b879e3ae24b2aae21"
+   }
+  }
+ },
+ {
+  "domain": "skeleton",
+  "question": "CModelState.m_pBoneArray = 0x80 e passo de bone de 32 bytes (usados pelo skeleton do overlay) valem nesta build?",
+  "result": {
+   "result": {
+    "unknown_id": "unk_01d791b73dbcf40aedb12fae969b6c9e72da37d8b05d23511f55f7250bc2cdc6",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "CModelState.m_pBoneArray = 0x80 e passo de bone de 32 bytes (usados pelo skeleton do overlay) valem nesta build?",
+    "status": "open",
+    "severity": "high",
+    "domain": "skeleton",
+    "supporting_evidence_ids": [
+     "ev_febae354ef82900e5d9a3e1c402dab3ec2af3034d302b775a587cef2666655a2"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "observed",
+    "required_environment": null,
+    "recommended_probes": [
+     {
+      "operation": "trace_native_values",
+      "rationale": "seguir leituras a partir de m_modelState ate a indexacao * 0x20"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_c7c31eab84ba28a211f6aa873d2cda630e121c60750f10ea974d1964861e0be0"
+    ],
+    "revision_digest": "cba72f9bec9bed10f256544e5fb2d72be7ab9bfbcb8f01954ebd36f50db03b6e"
+   }
+  }
+ },
+ {
+  "domain": "entity-system",
+  "question": "CEntityIdentity + 0 contem o ponteiro da entidade (layout assumido pelo EntityReader.GetEntityByIndex)?",
+  "result": {
+   "result": {
+    "unknown_id": "unk_1d60843d919d3564a89f35b77018be2bf140ba9ba823b0acb53110533dbaa262",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "CEntityIdentity + 0 contem o ponteiro da entidade (layout assumido pelo EntityReader.GetEntityByIndex)?",
+    "status": "open",
+    "severity": "medium",
+    "domain": "entity-system",
+    "supporting_evidence_ids": [
+     "ev_d857097ae56aa9590d0924d8f2540161f70c85f5349d5b6c667e57770a2197f2"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "observed",
+    "required_environment": null,
+    "recommended_probes": [
+     {
+      "operation": "procedure_pseudo_code",
+      "rationale": "descompilar um usuario da resolucao handle->identity que derreferencie o resultado"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_b2f4ef9c7f1b5bd9c9cb0e03f01c5646dfafad5ec4e101de7736878b98b49f17"
+    ],
+    "revision_digest": "a094e80004880394755dd37e1bb045b29a53138cf17a1923c8b0568b61862a7b"
+   }
+  }
+ },
+ {
+  "domain": "globals",
+  "question": "CGlobalVarsBase: curtime em +0x30 e frametime em +0x34 (inferido por 347/115 usos estatisticos) - confirmar em runtime.",
+  "result": {
+   "result": {
+    "unknown_id": "unk_792f38674d3906342412e16053266245b1ac8a759531478f5da61ec3231aef98",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "CGlobalVarsBase: curtime em +0x30 e frametime em +0x34 (inferido por 347/115 usos estatisticos) - confirmar em runtime.",
+    "status": "open",
+    "severity": "high",
+    "domain": "globals",
+    "supporting_evidence_ids": [
+     "ev_febae354ef82900e5d9a3e1c402dab3ec2af3034d302b775a587cef2666655a2"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "controlled-replay",
+    "required_confidence": "observed",
+    "required_environment": {
+     "id": "cs2-client-2000946",
+     "platform": "windows",
+     "architecture": "x86_64",
+     "isolation": "none"
+    },
+    "recommended_probes": [
+     {
+      "operation": "runtime-memory-read",
+      "rationale": "ler +0x30 e +0x34 em dois instantes: curtime cresce ~1.0/s, frametime ~1/fps"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_61c1b2d3a8845f38d1a5ded04f11a1c05dcf8774adc4a461fc0390aa89e96970"
+    ],
+    "revision_digest": "06ba4cc23c2bc9866644e382f552fb9cc0214b49d1c1fce7fb3381e04c0192e2"
+   }
+  }
+ },
+ {
+  "domain": "camera",
+  "question": "Papel das matrizes 0x18255cdd0 e 0x18255ce10 gravadas junto da view matrix por FUN_1803b6c00.",
+  "result": {
+   "result": {
+    "unknown_id": "unk_e764e5a90048f01ac818e2b5ef59d3ca805d272aff742af3b4ae6349dc6c1f98",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "Papel das matrizes 0x18255cdd0 e 0x18255ce10 gravadas junto da view matrix por FUN_1803b6c00.",
+    "status": "open",
+    "severity": "low",
+    "domain": "camera",
+    "supporting_evidence_ids": [
+     "ev_a23c88b409c84a9235cce6b1b6f17b91a503319b0030e612f60f1d56a798eadd"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "observed",
+    "required_environment": null,
+    "recommended_probes": [
+     {
+      "operation": "procedure_pseudo_code",
+      "rationale": "descompilar 0x1803b6c00"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_6e3fb2c6be89e0156f497e30fc7ec01881dca05747919a648a6f3d4fbbc4d0e8"
+    ],
+    "revision_digest": "6fe030b617bff8bb7f9693365e42de5c8dea60f0c45700f43c2e99d7100143ea"
+   }
+  }
+ },
+ {
+  "domain": "globals",
+  "question": "Campos int de CGlobalVarsBase em +0x10, +0x14, +0x18, +0x44 (aparecem em contas de tick).",
+  "result": {
+   "result": {
+    "unknown_id": "unk_00021c4aeed8fe6539a57c4fd8b72848d9cf4b90fdd8165188cbfd60b503661a",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "Campos int de CGlobalVarsBase em +0x10, +0x14, +0x18, +0x44 (aparecem em contas de tick).",
+    "status": "open",
+    "severity": "low",
+    "domain": "globals",
+    "supporting_evidence_ids": [
+     "ev_febae354ef82900e5d9a3e1c402dab3ec2af3034d302b775a587cef2666655a2"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "observed",
+    "required_environment": null,
+    "recommended_probes": [
+     {
+      "operation": "procedure_pseudo_code",
+      "rationale": "ler as funcoes de tick que combinam +0x44 e +0x14"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_8c1fb325ebceaf8ea0324e69f24c1cec7486c990ca381472e78309830e666c27"
+    ],
+    "revision_digest": "ed45ee88cb311f9948866e360c74ac86848e57f126dded98d01aeab54b820f4d"
+   }
+  }
+ },
+ {
+  "domain": "loader",
+  "question": "Funcao dos TLS callbacks do client.dll (0x1819f676c, 0x1819f7178).",
+  "result": {
+   "result": {
+    "unknown_id": "unk_8d7ead0510e270ac8f6bc77e20d616e2af1c0114c361481e5add00bfc820f31b",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "Funcao dos TLS callbacks do client.dll (0x1819f676c, 0x1819f7178).",
+    "status": "open",
+    "severity": "low",
+    "domain": "loader",
+    "supporting_evidence_ids": [
+     "ev_febae354ef82900e5d9a3e1c402dab3ec2af3034d302b775a587cef2666655a2"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "observed",
+    "required_environment": null,
+    "recommended_probes": [
+     {
+      "operation": "procedure_pseudo_code",
+      "rationale": "descompilar os callbacks"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_e733e1df3d3e33ebc87023464bc5ca712224476e30bff65656a4091fedbcf7d3"
+    ],
+    "revision_digest": "2ef17c2968173c070feea90bf60bea660ede0363f9eaf1cf48d7e39e06deccec"
+   }
+  }
+ },
+ {
+  "domain": "dependencies",
+  "question": "Para que o client.dll usa embree3.dll (10 imports)?",
+  "result": {
+   "result": {
+    "unknown_id": "unk_e90c63c36ab51d91cf248606c90bcbeb8f568ad6eebae5d8f2fd1ed4712b96e6",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "Para que o client.dll usa embree3.dll (10 imports)?",
+    "status": "open",
+    "severity": "low",
+    "domain": "dependencies",
+    "supporting_evidence_ids": [
+     "ev_febae354ef82900e5d9a3e1c402dab3ec2af3034d302b775a587cef2666655a2"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "shipped-artifact",
+    "required_confidence": "observed",
+    "required_environment": null,
+    "recommended_probes": [
+     {
+      "operation": "xrefs",
+      "rationale": "referencias aos thunks de import do embree3"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_063138d59380a8d0b0860f5e68fbead62f1eb53dfe16d091a08727558ac7b586"
+    ],
+    "revision_digest": "6df696b2b172f73d9a0f71938b158533e030eab233c3f5c9e3daf7f11134e7c8"
+   }
+  }
+ },
+ {
+  "domain": "c4",
+  "question": "dwPlantedC4 e lista ligada com next em +0x1280: confirmar em runtime com 1 e 2 C4 (a segunda so em modos customizados).",
+  "result": {
+   "result": {
+    "unknown_id": "unk_ce095ff121a218d37f646a42a2cf2330b1862845cf2c100de0e58ea942115e74",
+    "revision": 1,
+    "previous_revision_digest": null,
+    "scope_digest": "39de4a6d1881ebf9726a43ffcb1e05ce12d007750053afc52eed5a97b7d21c7d",
+    "question": "dwPlantedC4 e lista ligada com next em +0x1280: confirmar em runtime com 1 e 2 C4 (a segunda so em modos customizados).",
+    "status": "open",
+    "severity": "medium",
+    "domain": "c4",
+    "supporting_evidence_ids": [
+     "ev_2e9f605fad86ad7c9d4f8192fca3c39c0db9ca602a5e9a289a05916455580526"
+    ],
+    "contradicting_evidence_ids": [],
+    "required_authority": "controlled-replay",
+    "required_confidence": "observed",
+    "required_environment": {
+     "id": "cs2-client-2000946",
+     "platform": "windows",
+     "architecture": "x86_64",
+     "isolation": "none"
+    },
+    "recommended_probes": [
+     {
+      "operation": "runtime-memory-read",
+      "rationale": "com bomba plantada: ReadPtr(client+0x24bd9e8) deve ter vtable de C_PlantedC4 e m_bBombTicking=1 em +0x1288"
+     }
+    ],
+    "relationships": [],
+    "resolution": null,
+    "mutation_evidence_ids": [
+     "ev_3e28fff09dea7f86d5aa07844e88e73a88620942d330c83d8b9774b625a9f59d"
+    ],
+    "revision_digest": "27b7e6aea1c8039dd54e13167fa9827cc4dec798fbbf8fd5f3f7b0fa27ba25e9"
+   }
+  }
+ }
+]

@@ -29,17 +29,24 @@ public static class OffsetUpdater
     // Sinaliza que Update() já rodou (offsets carregados de rede ou cache).
     public static volatile bool Ready = false;
 
-    // Offsets globais (defaults como fallback)
+    // Offsets globais (RVA no client.dll). Ordem de precedência: assinatura no módulo
+    // carregado (GlobalResolver, no attach) > JSON baixado/cache > estes defaults antigos.
     public static long dwEntityList = 0x21CCEC8;
     public static long dwLocalPlayerController = 0x22F5028;
     public static long dwViewMatrix = 0x2310F10;
     public static long dwGameEntitySystem_highestEntityIndex = 0x20A0;
-    // dwPlantedC4: ponteiro para CUtlVector<C_PlantedC4*> (lista de bombas plantadas).
+    // dwPlantedC4: guarda o próprio C_PlantedC4* (cabeça de lista ligada), NÃO um CUtlVector.
+    // Medido na build 2000946 (docs/re/c4-e-globalvars.md).
     public static long dwPlantedC4 = 0x236A758;
+    // Próxima C4 da lista: *(c4 + 0x1280). Nó embutido em +0x1270. Não é campo de schema;
+    // medido na build 2000946 em FUN_180ca3af0 (head = this[0x250]) e FUN_1807ddf20.
+    public const int OFF_PLANTEDC4_NEXT = 0x1280;
     // dwGlobalVars: ponteiro para CGlobalVarsBase (curtime, etc.).
     public static long dwGlobalVars = 0x2091AE0;
-    // Offset de m_flCurTime dentro de CGlobalVarsBase (estável em 0x34).
-    public const int OFF_GLOBALVARS_CURTIME = 0x34;
+    // curtime dentro de CGlobalVarsBase. Build 2000946: +0x30 = curtime (347 usos em
+    // comparações/subtrações de prazo), +0x34 = frametime (multiplicações por Δt).
+    // docs/re/c4-e-globalvars.md.
+    public const int OFF_GLOBALVARS_CURTIME = 0x30;
 
     // Offsets de classe
     public static int m_iTeamNum = 1011;
@@ -54,7 +61,8 @@ public static class OffsetUpdater
 
     // ── Armadura + arma (pawn) ──
     public static int m_ArmorValue = 7324;      // C_CSPlayerPawn.m_ArmorValue
-    public static int m_hActiveWeapon = 96;     // C_CSPlayerPawnBase.m_hActiveWeapon (handle → entidade da arma)
+    public static int m_pWeaponServices = 0x12F0; // C_BasePlayerPawn.m_pWeaponServices (build 2000946)
+    public static int m_hActiveWeapon = 0x60;    // CPlayer_WeaponServices.m_hActiveWeapon — offset DENTRO do weapon services
     public static int m_AttributeManager = 4520; // C_EconEntity.m_AttributeManager
     public static int m_Item = 80;              // C_AttributeContainer.m_Item
     public static int m_iItemDefinitionIndex = 442; // C_EconItemView.m_iItemDefinitionIndex (ushort)
@@ -191,7 +199,8 @@ public static class OffsetUpdater
 
             // Armadura + arma
             v = GetClassOffset(root, "C_CSPlayerPawn", "m_ArmorValue");           if (v.HasValue) m_ArmorValue = v.Value;
-            v = GetClassOffset(root, "C_CSPlayerPawnBase", "m_hActiveWeapon");    if (v.HasValue) m_hActiveWeapon = v.Value;
+            v = GetClassOffset(root, "C_BasePlayerPawn", "m_pWeaponServices");    if (v.HasValue) m_pWeaponServices = v.Value;
+            v = GetClassOffset(root, "CPlayer_WeaponServices", "m_hActiveWeapon"); if (v.HasValue) m_hActiveWeapon = v.Value;
             v = GetClassOffset(root, "C_EconEntity", "m_AttributeManager");       if (v.HasValue) m_AttributeManager = v.Value;
             v = GetClassOffset(root, "C_AttributeContainer", "m_Item");           if (v.HasValue) m_Item = v.Value;
             v = GetClassOffset(root, "C_EconItemView", "m_iItemDefinitionIndex"); if (v.HasValue) m_iItemDefinitionIndex = v.Value;

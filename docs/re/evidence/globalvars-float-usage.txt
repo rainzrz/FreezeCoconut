@@ -1,0 +1,34 @@
+# Acessos float a *(PTR_DAT_182223ad0 + off) em todas as funcoes que referenciam dwGlobalVars (client.dll build 2000946)
+
+## 0x30: 347 usos
+  180a0ab10	(double)*(float *)(PTR_DAT_182223ad0 + 0x30),"CLIENT",
+  1801e9730	*(float *)(param_1 + 0x14) = *(float *)(PTR_DAT_182223ad0 + 0x30) + DAT_181ac1eb4;
+  1801e9730	if (*(float *)(PTR_DAT_182223ad0 + 0x30) <= fVar1 && fVar1 != *(float *)(PTR_DAT_182223ad0 + 0x30)
+  1801e9730	if (*(float *)(PTR_DAT_182223ad0 + 0x30) <= fVar1 && fVar1 != *(float *)(PTR_DAT_182223ad0 + 0x30)
+  1803ad620	fVar10 = *(float *)(PTR_DAT_182223ad0 + 0x30);
+  180c1c630	*(float *)(PTR_DAT_182223ad0 + 0x30) <= fVar8 &&
+
+## 0x34: 115 usos
+  18020d700	(local_3838,local_2c68,(double)*(float *)(PTR_DAT_182223ad0 + 0x34),&local_3438);
+  1803b24a0	fVar13 = *(float *)(PTR_DAT_182223ad0 + 0x34);
+  180bd07d0	if ((param_2 != '\0') && (*(float *)(PTR_DAT_182223ad0 + 0x34) != 0.0)) {
+  1803cd760	fVar4 = *(float *)(PTR_DAT_182223ad0 + 0x34);
+  1803b78c0	fVar2 = *(float *)(PTR_DAT_182223ad0 + 0x34);
+  1803cf820	*(float *)(PTR_DAT_182223ad0 + 0x34) * DAT_181accd10);
+
+## 0x44: 2 usos
+  1811b8bc0	if ((pfVar11[1] != *(float *)(PTR_DAT_182223ad0 + 0x44)) ||
+  1811b8bc0	fVar17 = *(float *)(PTR_DAT_182223ad0 + 0x44);
+
+## 0xc: 2 usos
+  1811b8bc0	fVar20 = *(float *)(PTR_DAT_182223ad0 + 0xc);
+  1811c22d0	fVar38 = *(float *)(PTR_DAT_182223ad0 + 0xc);
+
+## 0x38: 1 usos
+  180b9f230	(*(float *)(PTR_DAT_182223ad0 + 0x38) - DAT_181ac1eb4) * DAT_181ac1ea4 +
+
+## 0x4c: 1 usos
+  180b9f230	*(float *)(PTR_DAT_182223ad0 + 0x4c),param_3);
+
+## 0x1c: 1 usos
+  180b5ba30	(double)*(float *)(PTR_DAT_182223ad0 + 0x1c) +

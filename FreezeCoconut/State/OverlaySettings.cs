@@ -89,7 +89,7 @@ public sealed class OverlaySettings : ObservableObject
     [JsonIgnore] public RawColor4 BoxColor => Resolve(_boxColorIndex);
 
     // ── Cor de acento da UI do painel (não afeta o render Direct2D) ──
-    private string _accentColor = "#FF4FD8";
+    private string _accentColor = "#FF5A1F";
     public string AccentColor { get => _accentColor; set => SetField(ref _accentColor, value); }
 
     // ── Tamanho / opacidade ──

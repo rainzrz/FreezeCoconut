@@ -1,4 +1,5 @@
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
+import { Icons } from "../components/ui/icons";
 import { ToggleRow } from "../components/ui/Toggle";
 import { SliderRow } from "../components/ui/Slider";
 import type { Bridge } from "./types";
@@ -8,8 +9,8 @@ export function Radar({ bridge }: { bridge: Bridge }) {
   const L = meta.limits;
 
   return (
-    <Card delay={0.2}>
-      <CardHeader icon="◎" title="Radar 2D" />
+    <Card id="radar" delay={0.2}>
+      <CardHeader icon={Icons.radar} title="Radar 2D" subtitle="Minimapa no canto da tela" summary={settings.ShowRadar ? "ON" : "OFF"} />
       <CardBody className="space-y-1 px-3">
         <ToggleRow label="Mostrar radar" checked={settings.ShowRadar} onChange={(v) => set("ShowRadar", v)} />
         {settings.ShowRadar && (

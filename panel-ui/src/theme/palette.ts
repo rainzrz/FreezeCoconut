@@ -70,8 +70,8 @@ function luminance(hex: string): number {
 export function derivePalette(baseHex: string): Palette {
   const [h, s, l] = hexToHsl(baseHex);
 
-  // Secundária: gira o matiz ~ -35° (rosa → roxo) e escurece um pouco
-  const accent2 = hslToHex(h - 35, clamp(s, 55, 100), clamp(l - 6, 30, 70));
+  // Secundária: mesmo tom, levemente deslocado e mais escuro (degradê fechado, como na referência)
+  const accent2 = hslToHex(h - 10, clamp(s, 55, 100), clamp(l - 9, 28, 65));
   // Fundo do texto sobre o acento: preto se cor clara, branco se escura
   const accentFg = luminance(baseHex) > 0.45 ? "#0B0B0F" : "#FFFFFF";
 
@@ -93,10 +93,17 @@ function hslToRgba(h: number, s: number, l: number, a: number): string {
   return `rgba(${r}, ${g}, ${b}, ${a})`;
 }
 
+function hexToRgbTriplet(hex: string): string {
+  let h = hex.replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  return `${parseInt(h.slice(0, 2), 16)} ${parseInt(h.slice(2, 4), 16)} ${parseInt(h.slice(4, 6), 16)}`;
+}
+
 // Aplica a paleta como CSS custom properties no :root
 export function applyPalette(p: Palette) {
   const root = document.documentElement.style;
   root.setProperty("--accent", p.accent);
+  root.setProperty("--accent-rgb", hexToRgbTriplet(p.accent));
   root.setProperty("--accent-2", p.accent2);
   root.setProperty("--accent-soft", p.accentSoft);
   root.setProperty("--accent-fg", p.accentFg);
@@ -104,11 +111,12 @@ export function applyPalette(p: Palette) {
   root.setProperty("--line", p.line);
 }
 
-export const DEFAULT_ACCENT = "#FF4FD8";
+export const DEFAULT_ACCENT = "#FF5A1F";
 
 // Presets rápidos oferecidos ao lado do picker livre
 export const PRESET_ACCENTS = [
-  "#FF4FD8", // magenta neon (default)
+  "#FF5A1F", // laranja (default)
+  "#FF4FD8", // magenta neon
   "#8B5CF6", // roxo
   "#4EA8FF", // azul
   "#22D3EE", // ciano

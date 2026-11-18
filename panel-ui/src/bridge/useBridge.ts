@@ -58,7 +58,7 @@ const DEFAULT_SETTINGS: Settings = {
   ShowRadar: false, RadarSize: 220, RadarScale: 12, ShowBombTimer: true,
   Marker: 0, DotRadius: 6, Opacity: 0.85, VisDistMax: 150,
   EnemyColorIndex: 0, AllyColorIndex: 1, SkeletonColorIndex: 0,
-  AccentColor: "#FF4FD8",
+  AccentColor: "#FF5A1F",
   ShowBox: false, BoxStyle: 0, BoxColorIndex: 2,
   hotkeys: [],
 };
@@ -93,6 +93,11 @@ const DEFAULT_META: Meta = {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const wv = (window as any).chrome?.webview;
 export const IS_EMBEDDED = !!wv;
+
+/** Avisa o host que há modal/drawer/menu aberto (o host então não fecha o app no ESC). */
+export function notifyHostOverlay(open: boolean) {
+  if (IS_EMBEDDED) wv.postMessage({ type: "uiOverlay", open });
+}
 
 export function useBridge() {
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);

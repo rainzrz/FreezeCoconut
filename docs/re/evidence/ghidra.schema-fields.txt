@@ -1,0 +1,110 @@
+## CCSPlayerController.m_hPlayerPawn  fieldStrings=1 classFuncs=14
+   ref 18087a5e3 func 18087a2d0 classMatch=true offset=0x92c netcb=-
+   ref 18087fd19 func 18087f5f0 classMatch=false offset=- netcb=-
+   ref 18088cfb9 func 18088a330 classMatch=true offset=- netcb=-
+   ref 18088d084 func 18088a330 classMatch=true offset=- netcb=0x92c
+## CCSPlayerController.m_bPawnIsAlive  fieldStrings=1 classFuncs=14
+   ref 18087fd91 func 18087f5f0 classMatch=false offset=- netcb=-
+   ref 18088d1ef func 18088a330 classMatch=true offset=- netcb=-
+   ref 18088d2d3 func 18088a330 classMatch=true offset=- netcb=0x934
+## CCSPlayerController.m_iPawnHealth  fieldStrings=1 classFuncs=14
+   ref 18087fdc6 func 18087f5f0 classMatch=false offset=- netcb=-
+   ref 18088d30a func 18088a330 classMatch=true offset=- netcb=-
+   ref 18088d3d9 func 18088a330 classMatch=true offset=- netcb=0x938
+   ref 18088e5d0 func 18088a330 classMatch=true offset=- netcb=-
+## C_BaseEntity.m_iHealth  fieldStrings=1 classFuncs=146
+   ref 18043175a func 1804314b0 classMatch=false offset=- netcb=-
+   ref 1804308de func 180430790 classMatch=true offset=0x34c netcb=-
+   ref 180c7ec9a func 180c7cfa0 classMatch=false offset=- netcb=-
+   ref 180ad006f func 180acff90 classMatch=false offset=- netcb=-
+   ref 180450609 func 18044ffe0 classMatch=true offset=- netcb=0x34c
+   ref 180452ed0 func 18044ffe0 classMatch=true offset=- netcb=-
+   ref 180452eea func 18044ffe0 classMatch=true offset=- netcb=-
+   ref 180452f39 func 18044ffe0 classMatch=true offset=- netcb=-
+   ref 180452f84 func 18044ffe0 classMatch=true offset=- netcb=-
+## C_BaseEntity.m_iTeamNum  fieldStrings=1 classFuncs=146
+   ref 180430a29 func 180430790 classMatch=true offset=0x3e7 netcb=-
+   ref 180436d5f func 180436ac0 classMatch=false offset=- netcb=-
+   ref 1802bfa7d func 1802bf9a0 classMatch=false offset=- netcb=-
+   ref 180944b9f func 180943630 classMatch=false offset=- netcb=-
+   ref 1802cb199 func 1802ca610 classMatch=false offset=- netcb=-
+   ref 180451b62 func 18044ffe0 classMatch=true offset=- netcb=-
+   ref 180451bbc func 18044ffe0 classMatch=true offset=- netcb=0x3e7
+   ref 18045314d func 18044ffe0 classMatch=true offset=- netcb=-
+## C_BaseEntity.m_pGameSceneNode  fieldStrings=1 classFuncs=146
+## CGameSceneNode.m_vecAbsOrigin  fieldStrings=1 classFuncs=11
+   ref 1809b0ac8 func 1809b09d0 classMatch=false offset=- netcb=-
+   ref 1804bb26e func 1804bacc0 classMatch=false offset=- netcb=-
+   ref 1804bcd7a func 1804bc960 classMatch=false offset=- netcb=-
+## CBasePlayerController.m_iszPlayerName  fieldStrings=1 classFuncs=14
+   ref 180930e61 func 180930d20 classMatch=false offset=- netcb=-
+   ref 180944307 func 180943630 classMatch=true offset=- netcb=0x6fc
+   ref 1809448f9 func 180943630 classMatch=true offset=- netcb=-
+## C_BasePlayerPawn.m_hController  fieldStrings=1 classFuncs=11
+   ref 180431b22 func 1804314b0 classMatch=true offset=0x14bc netcb=-
+   ref 180ad0580 func 180ad0530 classMatch=false offset=- netcb=-
+   ref 1804379f5 func 1804376d0 classMatch=false offset=- netcb=-
+   ref 180457928 func 180455ef0 classMatch=true offset=- netcb=-
+   ref 1804579f3 func 180455ef0 classMatch=true offset=- netcb=0x14bc
+   ref 180457c46 func 180455ef0 classMatch=true offset=- netcb=-
+## CSkeletonInstance.m_modelState  fieldStrings=1 classFuncs=7
+   ref 1804d608b func 1804d5eb0 classMatch=true offset=- netcb=-
+   ref 1804e1a56 func 1804e1800 classMatch=true offset=- netcb=-
+   ref 1804e2437 func 1804e1800 classMatch=true offset=- netcb=-
+   ref 1804ebda0 func 1804ebd50 classMatch=false offset=- netcb=-
+   ref 1804e8d0b func 1804e8c70 classMatch=false offset=- netcb=-
+   ref 1804e8d7e func 1804e8c70 classMatch=false offset=- netcb=-
+   ref 1804e8dc4 func 1804e8c70 classMatch=false offset=- netcb=-
+## C_CSPlayerPawn.m_ArmorValue  fieldStrings=1 classFuncs=27
+   ref 180c7a8e1 func 180c76a00 classMatch=true offset=- netcb=-
+   ref 180c7a989 func 180c76a00 classMatch=true offset=- netcb=-
+   ref 180c7b5fb func 180c76a00 classMatch=true offset=- netcb=-
+   ref 180c60467 func 180c5f8f0 classMatch=false offset=- netcb=-
+## CPlayer_WeaponServices.m_hActiveWeapon  fieldStrings=1 classFuncs=5
+   ref 180a76671 func 180a76330 classMatch=true offset=0x60 netcb=-
+   ref 180a7c07d func 180a7bb80 classMatch=true offset=- netcb=0x60
+   ref 180a7c5bb func 180a7bb80 classMatch=true offset=- netcb=-
+   ref 180a7c6c5 func 180a7bb80 classMatch=true offset=- netcb=-
+   ref 180a7c893 func 180a7bb80 classMatch=true offset=- netcb=-
+   ref 180a7c9a2 func 180a7bb80 classMatch=true offset=- netcb=-
+## C_BasePlayerPawn.m_pWeaponServices  fieldStrings=1 classFuncs=11
+   ref 1804317b2 func 1804314b0 classMatch=true offset=- netcb=-
+   ref 1804376e2 func 1804376d0 classMatch=false offset=- netcb=-
+   ref 180c7b533 func 180c76a00 classMatch=false offset=- netcb=-
+   ref 1804561d0 func 180455ef0 classMatch=true offset=- netcb=0x12f0
+   ref 180457e3a func 180455ef0 classMatch=true offset=- netcb=-
+   ref 180c4da4b func 180c4d870 classMatch=false offset=- netcb=-
+## C_EconEntity.m_AttributeManager  fieldStrings=1 classFuncs=5
+   ref 181114012 func 181114000 classMatch=false offset=- netcb=-
+   ref 18113acbb func 18113a9c0 classMatch=true offset=- netcb=0x1290
+   ref 180cdaf97 func 180cdaca0 classMatch=false offset=- netcb=-
+   ref 180d43f40 func 180d439a0 classMatch=false offset=- netcb=0x14c8
+   ref 180cefd5f func 180cedf50 classMatch=false offset=- netcb=-
+   ref 180cefdc7 func 180cedf50 classMatch=false offset=- netcb=0x12e8
+## C_AttributeContainer.m_Item  fieldStrings=1 classFuncs=7
+   ref 18113a849 func 18113a730 classMatch=true offset=- netcb=-
+## C_EconItemView.m_iItemDefinitionIndex  fieldStrings=1 classFuncs=14
+   ref 181190fb0 func 181190c40 classMatch=true offset=- netcb=0x1ba
+   ref 181186a12 func 181186a00 classMatch=false offset=- netcb=-
+## C_PlantedC4.m_bBombTicking  fieldStrings=1 classFuncs=5
+   ref 180cdacb5 func 180cdaca0 classMatch=false offset=- netcb=-
+   ref 180cee1c0 func 180cedf50 classMatch=true offset=- netcb=0x1288
+## C_PlantedC4.m_nBombSite  fieldStrings=1 classFuncs=5
+   ref 180cdacf8 func 180cdaca0 classMatch=false offset=- netcb=-
+   ref 180cee370 func 180cedf50 classMatch=true offset=- netcb=0x128c
+## C_PlantedC4.m_flC4Blow  fieldStrings=1 classFuncs=5
+   ref 180cdada5 func 180cdaca0 classMatch=false offset=- netcb=-
+   ref 180ceeb62 func 180cedf50 classMatch=true offset=- netcb=0x12b8
+## C_PlantedC4.m_flTimerLength  fieldStrings=1 classFuncs=5
+   ref 180cdae4b func 180cdaca0 classMatch=false offset=- netcb=-
+   ref 180cef270 func 180cedf50 classMatch=true offset=- netcb=0x12c0
+## C_PlantedC4.m_bBeingDefused  fieldStrings=1 classFuncs=5
+   ref 180cdae87 func 180cdaca0 classMatch=false offset=- netcb=-
+   ref 180ccaa39 func 180cca870 classMatch=true offset=0x12c4 netcb=-
+   ref 180cef4ab func 180cedf50 classMatch=true offset=- netcb=0x12c4
+## C_PlantedC4.m_flDefuseLength  fieldStrings=1 classFuncs=5
+   ref 180cdaebc func 180cdaca0 classMatch=false offset=- netcb=-
+   ref 180cef721 func 180cedf50 classMatch=true offset=- netcb=-
+## C_PlantedC4.m_flDefuseCountDown  fieldStrings=1 classFuncs=5
+   ref 180cdaef1 func 180cdaca0 classMatch=false offset=- netcb=-
+   ref 180cef9ed func 180cedf50 classMatch=true offset=- netcb=0x12d8

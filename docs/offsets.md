@@ -38,6 +38,10 @@ O método `Update` faz o ciclo completo:
 
 A flag `Ready` é importante: o [OverlayHost](services.md) espera por ela antes de ler qualquer entidade, evitando ler com offsets errados durante o boot.
 
+### Globais por assinatura (`GlobalResolver`)
+
+O JSON publicado fica para trás a cada patch (na build 2000946 todos os globais tinham mudado). Por isso, no primeiro frame depois de anexar ao jogo, o `GlobalResolver` lê as seções executáveis do `client.dll` **da memória do processo** e resolve `dwEntityList`, `dwLocalPlayerController`, `dwViewMatrix`, `dwGlobalVars` e `dwPlantedC4` com as assinaturas do a2x (`Game/SignatureScanner.cs`). Um valor só é aplicado se a assinatura casar **exatamente uma vez** e o alvo cair numa seção de dados graváveis; caso contrário fica o valor do JSON/cache e o log diz por quê. Precedência: assinatura > JSON/cache > default embutido. Os offsets de classe continuam vindo do JSON.
+
 <br>
 
 ## <img src="https://api.iconify.design/lucide/list.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Grupos de offsets
@@ -47,7 +51,7 @@ A flag `Ready` é importante: o [OverlayHost](services.md) espera por ela antes 
 | Globais | `dwEntityList`, `dwViewMatrix`, `dwLocalPlayerController` | [EntityReader](entity-reader.md), [GameMemory](memory.md) |
 | Jogador | `m_iTeamNum`, `m_iHealth`, `m_hPlayerPawn`, `m_pGameSceneNode` | [EntityReader](entity-reader.md) |
 | Skeleton | `m_modelState`, `m_pBoneArray` | [EntityReader](entity-reader.md) |
-| Armadura e arma | `m_ArmorValue`, `m_hActiveWeapon`, `m_AttributeManager`, `m_Item`, `m_iItemDefinitionIndex` | [EntityReader](entity-reader.md) |
+| Armadura e arma | `m_ArmorValue`, `m_pWeaponServices`, `m_hActiveWeapon` (em `CPlayer_WeaponServices`), `m_AttributeManager`, `m_Item`, `m_iItemDefinitionIndex` | [EntityReader](entity-reader.md) |
 | Bomba | `dwPlantedC4`, `m_flC4Blow`, `m_flTimerLength`, `m_nBombSite`, `m_bBeingDefused` | [EntityReader](entity-reader.md) |
 | Tempo | `dwGlobalVars` e o offset de curtime | [EntityReader](entity-reader.md) |
 

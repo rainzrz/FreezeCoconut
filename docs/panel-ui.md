@@ -57,22 +57,41 @@ Conjunto enxuto, só o que o painel usa.
 
 <br>
 
-## <img src="https://api.iconify.design/lucide/square-stack.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Cards
+## <img src="https://api.iconify.design/lucide/square-stack.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Layout e páginas
 
-Cada card cobre um grupo. O layout se reorganiza sozinho conforme a largura da janela.
+Layout de dashboard: **sidebar** (marca, busca → Ctrl+K, navegação com badges, card de status do overlay), **topbar** fixa (voltar/avançar, trilha, atalhos, atividade, tema, menu, botão do overlay) e uma única rolagem na área de conteúdo. Abaixo de 1024 px a sidebar vira trilho de ícones. Navegação em `src/nav/NavProvider.tsx` (histórico, página lembrada, Ctrl+1–7, Alt+←/→).
 
-| Card | Controla |
+| Página | Conteúdo |
 |---|---|
-| Visibility | Overlay, inimigos, aliados |
-| Info | Marcador, HP, armadura, nome, arma, distância, fade, skeleton, box, bomb timer |
-| Appearance | Marcador, tamanho, opacidade, distância, cores, estilo e cor do box |
-| Radar | Ligar o radar, tamanho, zoom |
-| Profiles | Salvar, aplicar e remover presets |
+| Visão geral | KPIs (overlay em destaque, recursos do ESP, hotkeys), blocos de liga/desliga dos 10 recursos, preview 3D, atividade recente |
+| ESP | Visibilidade, Informações, Aparência e Preview |
+| Radar 2D | Radar e explicação com o raio coberto |
+| Atividade | Tabela do log com busca, filtro por tipo e cópia |
+| Perfis | Salvar, aplicar e remover presets |
 | Hotkeys | Mapear teclas a ações |
-| Theme | Seletor da cor de acento |
-| Log | Linhas de log do overlay |
+| Aparência | Cor de acento e modo claro/escuro/sistema |
+
+Os cards continuam recolhíveis (começam abertos; o estado fica salvo por card).
 
 O card de hotkeys captura a tecla pressionada e a traduz para o código que o C# usa. Essa tradução está em `panel-ui/src/lib/keys.ts`.
+
+<br>
+
+## <img src="https://api.iconify.design/lucide/person-standing.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Preview 3D
+
+Card fixo na coluna lateral que mostra um manequim 3D (three.js) com o ESP desenhado por cima, usando as configurações atuais. Serve para ver o efeito de cada ajuste sem abrir o jogo.
+
+| Arquivo | Papel |
+|---|---|
+| `panel-ui/src/features/preview/PlayerPreview.tsx` | Cena three.js, câmera orbital, controles do card |
+| `panel-ui/src/features/preview/esp2d.ts` | Réplica em Canvas 2D do `EspScene.cs`: mesmas fórmulas, tamanhos, cores e ordem de desenho |
+| `panel-ui/src/features/preview/humanoid.ts` | Poses do manequim (Mirando, Parado, Agachado, Correndo) indexadas pelos mesmos `BoneIndex` do `EntityReader` |
+
+O manequim é ilustrativo, não é o mesh nem o skeleton do CS2. O que é fiel ao overlay é o ESP: o marcador fica em `origin + 72` (como o `HeadPos` do `EntityReader`), o box vai de `origin` até `HeadPos.Z + 12` com largura `altura × 0.42`, e o fade, o alcance e as cores seguem o `EspScene`. Os mesmos bloqueios do overlay valem no preview (overlay desligado, time oculto, fora do alcance) e aparecem como aviso no canto.
+
+Controles: Inimigo/Aliado, arrastar para girar, roda para zoom, duplo clique para resetar, troca de pose, giro automático, esconder o modelo (só ESP), e valores simulados de HP, armadura, distância e arma.
+
+**Ao mudar o `EspScene.cs`, espelhe a mudança em `esp2d.ts`**, senão o preview deixa de representar o overlay.
 
 <br>
 

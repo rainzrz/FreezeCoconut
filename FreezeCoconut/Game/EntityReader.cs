@@ -29,7 +29,11 @@ public sealed class EntityReader
     private static int OFF_PAWN_IS_ALIVE => OffsetUpdater.m_bPawnIsAlive;
     private static int OFF_PAWN_HEALTH   => OffsetUpdater.m_iPawnHealth;
     private static int OFF_ARMOR         => OffsetUpdater.m_ArmorValue;
+    private static int OFF_WEAPON_SERVICES => OffsetUpdater.m_pWeaponServices;
     private static int OFF_ACTIVE_WEAPON => OffsetUpdater.m_hActiveWeapon;
+
+    // Faixa de ponteiros de modo usuário x64 plausíveis para objetos do jogo.
+    private static bool IsUserPtr(IntPtr p) => (long)p >= 0x10000L && (long)p < 0x7FFF_FFFF_0000L;
 
     // Índices de bones do modelo de jogador do CS2 (game_bones padrão)
     public static class BoneIndex
@@ -204,14 +208,18 @@ public sealed class EntityReader
     }
 
     /// <summary>
-    /// Resolve a arma ativa do pawn: m_hActiveWeapon (handle) → entidade da arma →
-    /// m_AttributeManager.m_Item.m_iItemDefinitionIndex → nome. "" se não resolver.
+    /// Resolve a arma ativa do pawn: m_pWeaponServices → m_hActiveWeapon (handle) →
+    /// entidade da arma → m_AttributeManager.m_Item.m_iItemDefinitionIndex → nome.
+    /// "" se não resolver.
     /// </summary>
     private static string ReadActiveWeapon(IDataProvider prov, IntPtr entityList, IntPtr pawn)
     {
         try
         {
-            int hWeapon = prov.ReadInt32((IntPtr)((long)pawn + OFF_ACTIVE_WEAPON));
+            IntPtr services = prov.ReadPtr((IntPtr)((long)pawn + OFF_WEAPON_SERVICES));
+            if (!IsUserPtr(services)) return "";
+
+            int hWeapon = prov.ReadInt32((IntPtr)((long)services + OFF_ACTIVE_WEAPON));
             if (hWeapon == 0 || hWeapon == -1) return "";
 
             IntPtr weapon = GetEntityByIndex(prov, entityList, hWeapon & 0x7FFF);
@@ -225,25 +233,35 @@ public sealed class EntityReader
         catch { return ""; }
     }
 
+    private const int MAX_PLANTED_C4 = 4;
+
     /// <summary>
-    /// Lê a bomba plantada (C_PlantedC4) via dwPlantedC4 (CUtlVector). Retorna null
-    /// se não há bomba plantada. Não lança — falha vira null.
+    /// Lê a bomba plantada. dwPlantedC4 guarda o próprio C_PlantedC4* (cabeça de uma
+    /// lista ligada, próxima em +OFF_PLANTEDC4_NEXT); usa a primeira com m_bBombTicking.
+    /// Retorna null se não há bomba armada. Não lança — falha vira null.
     /// </summary>
     public static BombSnapshot? ReadBomb(IDataProvider prov)
     {
         try
         {
-            // dwPlantedC4 aponta para uma CUtlVector<C_PlantedC4*>: [count(int)][data ptr].
-            IntPtr listAddr = (IntPtr)((long)prov.ClientBase + OffsetUpdater.dwPlantedC4);
-            IntPtr vecData = prov.ReadPtr(listAddr); // ponteiro para o array de ponteiros
-            if (vecData == IntPtr.Zero || (long)vecData < 0x10000L) return null;
+            IntPtr c4 = prov.ReadPtr((IntPtr)((long)prov.ClientBase + OffsetUpdater.dwPlantedC4));
+            for (int i = 0; i < MAX_PLANTED_C4 && IsUserPtr(c4); i++)
+            {
+                if (prov.ReadBool((IntPtr)((long)c4 + OffsetUpdater.m_bBombTicking)))
+                    return ReadBombFields(prov, c4);
+                IntPtr next = prov.ReadPtr((IntPtr)((long)c4 + OffsetUpdater.OFF_PLANTEDC4_NEXT));
+                if (next == c4) break; // lista corrompida/autorreferente
+                c4 = next;
+            }
+            return null;
+        }
+        catch { return null; }
+    }
 
-            IntPtr c4 = prov.ReadPtr(vecData); // primeiro C_PlantedC4*
-            if (c4 == IntPtr.Zero || (long)c4 < 0x10000L) return null;
-
-            bool ticking = prov.ReadBool((IntPtr)((long)c4 + OffsetUpdater.m_bBombTicking));
-            if (!ticking) return null;
-
+    private static BombSnapshot? ReadBombFields(IDataProvider prov, IntPtr c4)
+    {
+        try
+        {
             float blow      = prov.ReadFloat((IntPtr)((long)c4 + OffsetUpdater.m_flC4Blow));
             float timerLen  = prov.ReadFloat((IntPtr)((long)c4 + OffsetUpdater.m_flTimerLength));
             int   site      = prov.ReadInt32((IntPtr)((long)c4 + OffsetUpdater.m_nBombSite));
@@ -263,8 +281,10 @@ public sealed class EntityReader
         try
         {
             IntPtr gv = prov.ReadPtr((IntPtr)((long)prov.ClientBase + OffsetUpdater.dwGlobalVars));
-            if (gv == IntPtr.Zero || (long)gv < 0x10000L) return 0f;
-            return prov.ReadFloat((IntPtr)((long)gv + OffsetUpdater.OFF_GLOBALVARS_CURTIME));
+            if (!IsUserPtr(gv)) return 0f;
+            float t = prov.ReadFloat((IntPtr)((long)gv + OffsetUpdater.OFF_GLOBALVARS_CURTIME));
+            // curtime de partida: finito, positivo e abaixo de ~1 ano de servidor ligado.
+            return float.IsFinite(t) && t > 0f && t < 3.2e7f ? t : 0f;
         }
         catch { return 0f; }
     }

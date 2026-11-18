@@ -53,7 +53,8 @@ public sealed class EspScene : IOverlayScene
         if (settings.ShowRadar)
             DrawRadar(overlay, snapshot, settings);
 
-        if (settings.ShowBombTimer && snapshot.Bomb != null)
+        // CurTime 0 = leitura inválida; sem ele o tempo restante sairia falso.
+        if (settings.ShowBombTimer && snapshot.Bomb != null && snapshot.CurTime > 0f)
             DrawBombTimer(overlay, snapshot.Bomb, snapshot.CurTime, settings);
     }
 
