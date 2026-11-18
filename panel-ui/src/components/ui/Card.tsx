@@ -11,7 +11,7 @@ interface CardState {
 }
 const CardCtx = createContext<CardState>({ collapsible: false, open: true, toggle: () => {} });
 
-const storageKey = (id: string) => `fc.card.${id}.open`;
+const storageKey = (id: string) => `fc.v2.card.${id}.open`;
 
 function readOpen(id: string, fallback: boolean): boolean {
   try {
@@ -51,7 +51,7 @@ export function Card({
   className,
   delay = 0,
   id,
-  defaultOpen = false,
+  defaultOpen = true,
 }: {
   children: ReactNode;
   className?: string;
@@ -98,13 +98,11 @@ export function Card({
         animate={{ opacity: 1, y: 0, transition: { duration: 0.4, delay, ease: [0.4, 0, 0.2, 1] } }}
         whileHover={{ y: -3, transition: { duration: 0.2, ease: [0.4, 0, 0.2, 1] } }}
         className={cn(
-          "relative scroll-mt-24 rounded-3xl glass shadow-card overflow-hidden",
-          "transition-shadow duration-300 hover:shadow-card-hover",
+          "relative scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-surface shadow-card",
+          "transition-[box-shadow,border-color] duration-200 hover:border-fg/15 hover:shadow-card-hover",
           className,
         )}
       >
-        {/* sheen highlight no topo */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-fg/25 to-transparent" />
         {children}
       </motion.section>
     </CardCtx.Provider>
@@ -114,11 +112,14 @@ export function Card({
 export function CardHeader({
   icon,
   title,
+  subtitle,
   extra,
   summary,
 }: {
   icon?: ReactNode;
   title: string;
+  /** Linha secundária sempre visível (ex.: "Inimigos, aliados e overlay"). */
+  subtitle?: ReactNode;
   extra?: ReactNode;
   /** Resumo mostrado só com o card fechado (ex.: "3/10 ativos"). */
   summary?: ReactNode;
@@ -128,12 +129,13 @@ export function CardHeader({
   const content = (
     <>
       {icon && (
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl glass text-accent text-sm">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border bg-surface2 text-sm text-txt-hi">
           {icon}
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col items-start text-left">
         <h3 className="w-full truncate text-title text-txt-hi">{title}</h3>
+        {subtitle && <span className="w-full truncate text-caption text-txt-lo">{subtitle}</span>}
         <AnimatePresence initial={false}>
           {collapsible && !open && summary && (
             <motion.span
@@ -142,7 +144,7 @@ export function CardHeader({
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.18 }}
-              className="w-full truncate font-mono text-[10.5px] text-txt-lo"
+              className="w-full truncate font-mono text-[10.5px] text-accent"
             >
               {summary}
             </motion.span>

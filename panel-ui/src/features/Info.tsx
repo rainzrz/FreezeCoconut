@@ -1,4 +1,5 @@
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
+import { Icons } from "../components/ui/icons";
 import { ToggleRow } from "../components/ui/Toggle";
 import type { Bridge } from "./types";
 
@@ -7,8 +8,8 @@ export function Info({ bridge }: { bridge: Bridge }) {
   return (
     <Card id="info" delay={0.1}>
       <CardHeader
-        icon="◉"
-        title="Informações"
+        icon={Icons.layers}
+        title="Informações" subtitle="O que é desenhado em cada jogador"
         summary={`${[
           settings.ShowMarker, settings.ShowHpBar, settings.ShowArmor, settings.ShowName, settings.ShowWeapon,
           settings.ShowDistance, settings.DistanceFade, settings.ShowSkeleton, settings.ShowBox, settings.ShowBombTimer,

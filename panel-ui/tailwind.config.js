@@ -10,6 +10,9 @@ export default {
       colors: {
         // Neutros via tokens (index.css), com suporte a alpha: bg-fg/5, text-txt-mid/80…
         bg: "rgb(var(--bg) / <alpha-value>)",
+        sidebar: "rgb(var(--sidebar) / <alpha-value>)",
+        surface: "rgb(var(--surface) / <alpha-value>)",
+        surface2: "rgb(var(--surface-2) / <alpha-value>)",
         elev: "rgb(var(--bg-elev) / <alpha-value>)",
         fg: "rgb(var(--fg) / <alpha-value>)",
         ink: {
@@ -17,12 +20,13 @@ export default {
           2: "rgb(var(--bg-elev) / <alpha-value>)",
         },
         accent: {
-          DEFAULT: "var(--accent)",
+          DEFAULT: "rgb(var(--accent-rgb) / <alpha-value>)",
           2: "var(--accent-2)",
           soft: "var(--accent-soft)",
           fg: "var(--accent-fg)",
         },
         line: "var(--line)",
+        border: "var(--border)",
         txt: {
           hi: "rgb(var(--txt-hi) / <alpha-value>)",
           mid: "rgb(var(--txt-mid) / <alpha-value>)",

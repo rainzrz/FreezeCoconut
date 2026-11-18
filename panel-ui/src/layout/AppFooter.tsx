@@ -12,7 +12,7 @@ const SHORTCUTS: [string, string][] = [
 
 export function AppFooter({ lastLog, onOpenLog }: { lastLog?: string; onOpenLog: () => void }) {
   return (
-    <footer className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-fg/5 py-4 text-[10.5px] text-txt-lo">
+    <footer className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border py-5 text-[10.5px] text-txt-lo">
       <div className="flex flex-wrap items-center gap-3">
         {SHORTCUTS.map(([k, label]) => (
           <span key={k} className="inline-flex items-center gap-1.5">

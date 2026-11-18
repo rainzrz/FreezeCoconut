@@ -1,4 +1,5 @@
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
+import { Icons } from "../components/ui/icons";
 import { SegmentedControl } from "../components/ui/SegmentedControl";
 import { SliderRow } from "../components/ui/Slider";
 import { cn } from "../lib/cn";
@@ -12,8 +13,8 @@ export function Appearance({ bridge }: { bridge: Bridge }) {
   return (
     <Card id="appearance" delay={0.15}>
       <CardHeader
-        icon="✦"
-        title="Aparência"
+        icon={Icons.sparkles}
+        title="Aparência" subtitle="Marcador, tamanho, cores e box"
         summary={`${meta.markerNames[settings.Marker] ?? "?"} · ${Math.round(settings.DotRadius)}px · ${Math.round(settings.Opacity * 100)}%`}
       />
       <CardBody className="space-y-4 px-5">

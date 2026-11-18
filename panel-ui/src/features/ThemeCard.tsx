@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { Icons } from "../components/ui/icons";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
 import { ColorPicker } from "../components/ui/ColorPicker";
 import { Badge } from "../components/ui/Badge";
@@ -13,8 +14,8 @@ export function ThemeCard() {
   return (
     <Card id="theme" delay={0.2}>
       <CardHeader
-        icon="✳"
-        title="Tema"
+        icon={Icons.palette}
+        title="Tema" subtitle="Cor de acento do painel inteiro"
         summary={accent.toUpperCase()}
         extra={<Badge dot="accent">LIVE</Badge>}
       />

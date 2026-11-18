@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
+import { Icons } from "../../components/ui/icons";
 import * as THREE from "three";
 import { Card, CardBody, CardHeader } from "../../components/ui/Card";
 import { SliderRow } from "../../components/ui/Slider";
@@ -56,8 +57,8 @@ export function PlayerPreview({ bridge }: { bridge: Bridge }) {
   return (
     <Card id="preview" defaultOpen>
       <CardHeader
-        icon="◐"
-        title="Preview"
+        icon={Icons.target}
+        title="Preview" subtitle="Modelo 3D com o ESP do overlay"
         summary={`${team === "enemy" ? "Inimigo" : "Aliado"} · ${STANCES[stanceIdx].label}`}
         extra={
           <Tabs

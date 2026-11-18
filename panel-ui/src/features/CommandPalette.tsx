@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Modal } from "../components/ui/Overlay";
-import { revealCard, setAllCards } from "../components/ui/Card";
+import { setAllCards } from "../components/ui/Card";
+import { CARD_PAGE, PAGES, useNav } from "../nav/NavProvider";
 import { Icon } from "../components/ui/EmptyState";
 import { useTheme } from "../theme/ThemeProvider";
 import { useToast } from "../components/ui/Toast";
@@ -53,6 +54,7 @@ export function CommandPalette({
 }) {
   const { settings, set, profiles, applyProfile } = bridge;
   const { setMode, mode } = useTheme();
+  const { go } = useNav();
   const { toast } = useToast();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
@@ -68,8 +70,11 @@ export function CommandPalette({
 
   const commands = useMemo<Command[]>(() => {
     const list: Command[] = [];
+    PAGES.forEach((p, i) =>
+      list.push({ id: `page-${p.id}`, section: "Páginas", label: p.label, hint: `Ctrl ${i + 1}`, keywords: `pagina ${p.subtitle}`, run: () => go(p.id) }),
+    );
     for (const [id, label] of CARDS)
-      list.push({ id: `go-${id}`, section: "Ir para", label, keywords: "abrir card secao", run: () => revealCard(id) });
+      list.push({ id: `go-${id}`, section: "Ir para card", label, keywords: "abrir card secao", run: () => go(CARD_PAGE[id] ?? "overview", id) });
     for (const [key, label] of TOGGLES) {
       const on = settings[key] as boolean;
       list.push({
@@ -104,7 +109,7 @@ export function CommandPalette({
       { id: "ui-system", section: "Interface", label: "Tema do sistema", hint: mode === "system" ? "atual" : undefined, keywords: "system modo", run: () => setMode("system") },
     );
     return list;
-  }, [settings, set, profiles, applyProfile, toast, onOpenLog, mode, setMode]);
+  }, [settings, set, profiles, applyProfile, toast, onOpenLog, mode, setMode, go]);
 
   const filtered = useMemo(() => {
     const words = norm(query).split(/\s+/).filter(Boolean);

@@ -138,7 +138,7 @@ public sealed class PanelBridge
                 case "EnemyColorIndex":    _settings.EnemyColorIndex    = value.GetInt32(); break;
                 case "AllyColorIndex":     _settings.AllyColorIndex     = value.GetInt32(); break;
                 case "SkeletonColorIndex": _settings.SkeletonColorIndex = value.GetInt32(); break;
-                case "AccentColor":        _settings.AccentColor        = value.GetString() ?? "#FF4FD8"; break;
+                case "AccentColor":        _settings.AccentColor        = value.GetString() ?? "#FF5A1F"; break;
                 case "ShowBox":            _settings.ShowBox            = value.GetBoolean(); break;
                 case "BoxStyle":           _settings.BoxStyle           = (BoxStyle)value.GetInt32(); break;
                 case "BoxColorIndex":      _settings.BoxColorIndex      = value.GetInt32(); break;

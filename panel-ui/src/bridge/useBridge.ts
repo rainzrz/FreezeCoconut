@@ -58,7 +58,7 @@ const DEFAULT_SETTINGS: Settings = {
   ShowRadar: false, RadarSize: 220, RadarScale: 12, ShowBombTimer: true,
   Marker: 0, DotRadius: 6, Opacity: 0.85, VisDistMax: 150,
   EnemyColorIndex: 0, AllyColorIndex: 1, SkeletonColorIndex: 0,
-  AccentColor: "#FF4FD8",
+  AccentColor: "#FF5A1F",
   ShowBox: false, BoxStyle: 0, BoxColorIndex: 2,
   hotkeys: [],
 };

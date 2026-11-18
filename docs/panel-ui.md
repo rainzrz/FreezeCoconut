@@ -57,20 +57,21 @@ Conjunto enxuto, só o que o painel usa.
 
 <br>
 
-## <img src="https://api.iconify.design/lucide/square-stack.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Cards
+## <img src="https://api.iconify.design/lucide/square-stack.svg?color=%2310B981" width="24" height="24" style="vertical-align: middle;"> Layout e páginas
 
-Cada card cobre um grupo. O layout se reorganiza sozinho conforme a largura da janela.
+Layout de dashboard: **sidebar** (marca, busca → Ctrl+K, navegação com badges, card de status do overlay), **topbar** fixa (voltar/avançar, trilha, atalhos, atividade, tema, menu, botão do overlay) e uma única rolagem na área de conteúdo. Abaixo de 1024 px a sidebar vira trilho de ícones. Navegação em `src/nav/NavProvider.tsx` (histórico, página lembrada, Ctrl+1–7, Alt+←/→).
 
-| Card | Controla |
+| Página | Conteúdo |
 |---|---|
-| Visibility | Overlay, inimigos, aliados |
-| Info | Marcador, HP, armadura, nome, arma, distância, fade, skeleton, box, bomb timer |
-| Appearance | Marcador, tamanho, opacidade, distância, cores, estilo e cor do box |
-| Radar | Ligar o radar, tamanho, zoom |
-| Profiles | Salvar, aplicar e remover presets |
+| Visão geral | KPIs (overlay em destaque, recursos do ESP, hotkeys), blocos de liga/desliga dos 10 recursos, preview 3D, atividade recente |
+| ESP | Visibilidade, Informações, Aparência e Preview |
+| Radar 2D | Radar e explicação com o raio coberto |
+| Atividade | Tabela do log com busca, filtro por tipo e cópia |
+| Perfis | Salvar, aplicar e remover presets |
 | Hotkeys | Mapear teclas a ações |
-| Theme | Seletor da cor de acento |
-| Log | Linhas de log do overlay |
+| Aparência | Cor de acento e modo claro/escuro/sistema |
+
+Os cards continuam recolhíveis (começam abertos; o estado fica salvo por card).
 
 O card de hotkeys captura a tecla pressionada e a traduz para o código que o C# usa. Essa tradução está em `panel-ui/src/lib/keys.ts`.
 

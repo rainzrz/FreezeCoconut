@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { Icons } from "../components/ui/icons";
 import { useRef, useState } from "react";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
@@ -56,7 +57,7 @@ export function Profiles({ bridge }: { bridge: Bridge }) {
 
   return (
     <Card id="profiles" delay={0.25}>
-      <CardHeader icon="❐" title="Perfis" summary={`${profiles.length} salvo(s)`} />
+      <CardHeader icon={Icons.bookmark} title="Perfis" subtitle="Presets de configuração" summary={`${profiles.length} salvo(s)`} />
       <CardBody className="space-y-3 px-5">
         <form
           className="flex items-start gap-2"

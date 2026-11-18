@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { Icons } from "../components/ui/icons";
 import { useEffect, useRef, useState } from "react";
 import { Card, CardBody, CardHeader } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
@@ -45,8 +46,8 @@ export function Hotkeys({ bridge }: { bridge: Bridge }) {
     <Card id="hotkeys" delay={0.3} className="[grid-column:1/-1]">
       <CardHeader
         summary={`${list.length} tecla(s)`}
-        icon="⌨"
-        title="Hotkeys"
+        icon={Icons.keyboard}
+        title="Hotkeys" subtitle="Teclas globais com o CS2 em foco"
         extra={<Button variant="subtle" onClick={add}>+ Adicionar</Button>}
       />
       <CardBody className="space-y-1.5 px-4">
