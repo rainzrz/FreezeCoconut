@@ -16,7 +16,11 @@ public sealed record PlayerSnapshot(
     string    Weapon,
     int       Team,
     bool      IsAlive,
-    Vector3[] Bones);
+    Vector3[]? Bones,
+    int       Index = 0,          // índice do controller na entity list (estável na partida)
+    bool      IsLocal = false,
+    ulong     SpottedMask = 0,    // EntitySpottedState_t.m_bSpottedByMask (uint32[2])
+    bool      SpottedValid = false);
 
 /// <summary>
 /// Estado imutável da bomba plantada (C4) em uma frame. Null quando não há bomba.
@@ -40,7 +44,8 @@ public sealed record GameSnapshot(
     int                           LocalTeam,
     bool                          IsAttached,
     BombSnapshot?                 Bomb = null,
-    float                         CurTime = 0f)
+    float                         CurTime = 0f,
+    int                           LocalIndex = -1)
 {
     public static readonly GameSnapshot Empty = new(
         System.Array.Empty<PlayerSnapshot>(),

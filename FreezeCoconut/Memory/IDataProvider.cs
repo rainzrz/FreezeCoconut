@@ -55,6 +55,15 @@ public interface IDataProvider : IDisposable
         return buf[0];
     }
 
+    /// <summary>Leitura com resultado explícito (distingue falha de um zero real).</summary>
+    bool TryReadUInt64(IntPtr address, out ulong value)
+    {
+        var buf = new byte[8];
+        bool ok = ReadMemory(address, buf, 8);
+        value = ok ? BitConverter.ToUInt64(buf, 0) : 0;
+        return ok;
+    }
+
     bool ReadBool(IntPtr address) => ReadByte(address) != 0;
 
     Vector3 ReadVector3(IntPtr address)

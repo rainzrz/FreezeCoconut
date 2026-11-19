@@ -67,6 +67,16 @@ public static class OffsetUpdater
     public static int m_Item = 80;              // C_AttributeContainer.m_Item
     public static int m_iItemDefinitionIndex = 442; // C_EconItemView.m_iItemDefinitionIndex (ushort)
 
+    // ── Visibilidade (mira "Apenas visíveis") ──
+    // Só vêm do client_dll.json baixado; -1 = não resolvido (o filtro de visibilidade
+    // então descarta todos os alvos). Não medidos na build 2000946.
+    public static int m_entitySpottedState = -1; // C_CSPlayerPawn.m_entitySpottedState
+    public static int m_bSpottedByMask = -1;     // EntitySpottedState_t.m_bSpottedByMask (uint32[2])
+    // Bit do jogador local na máscara = índice do controller local − SPOTTED_BIT_BASE.
+    // ASSUMIDO (não medido): bit 0 = slot 1 da entity list. Confirmar no jogo com um bot
+    // à vista: o log DIAG da mira mostra a máscara e o índice local.
+    public const int SPOTTED_BIT_BASE = 1;
+
     // ── Bomba plantada (C_PlantedC4) ──
     public static int m_bBombTicking = 4512;
     public static int m_nBombSite = 4516;
@@ -204,6 +214,10 @@ public static class OffsetUpdater
             v = GetClassOffset(root, "C_EconEntity", "m_AttributeManager");       if (v.HasValue) m_AttributeManager = v.Value;
             v = GetClassOffset(root, "C_AttributeContainer", "m_Item");           if (v.HasValue) m_Item = v.Value;
             v = GetClassOffset(root, "C_EconItemView", "m_iItemDefinitionIndex"); if (v.HasValue) m_iItemDefinitionIndex = v.Value;
+
+            // Visibilidade
+            v = GetClassOffset(root, "C_CSPlayerPawn", "m_entitySpottedState");   if (v.HasValue) m_entitySpottedState = v.Value;
+            v = GetClassOffset(root, "EntitySpottedState_t", "m_bSpottedByMask"); if (v.HasValue) m_bSpottedByMask = v.Value;
 
             // Bomba plantada
             v = GetClassOffset(root, "C_PlantedC4", "m_bBombTicking");      if (v.HasValue) m_bBombTicking = v.Value;

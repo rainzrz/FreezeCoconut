@@ -120,6 +120,20 @@ public sealed class ProfileStore
         dst.EnemyColorIndex = src.EnemyColorIndex;
         dst.AllyColorIndex = src.AllyColorIndex;
         dst.SkeletonColorIndex = src.SkeletonColorIndex;
+        dst.AimEnabled = src.AimEnabled;
+        dst.AimKey = src.AimKey;
+        dst.AimHitbox = src.AimHitbox;
+        dst.AimHitboxMask = src.AimHitboxMask;
+        dst.AimFov = src.AimFov;
+        dst.AimSmooth = src.AimSmooth;
+        dst.AimDynamicFov = src.AimDynamicFov;
+        dst.AimFovCurve = src.AimFovCurve;
+        dst.AimFovNear = src.AimFovNear;
+        dst.AimFovFar = src.AimFovFar;
+        dst.AimDrawFov = src.AimDrawFov;
+        dst.AimSticky = src.AimSticky;
+        dst.AimVisibleOnly = src.AimVisibleOnly;
+        dst.AimSensitivity = src.AimSensitivity;
         // Hotkeys não fazem parte do perfil (são globais), então não são copiadas.
     }
 

@@ -46,6 +46,23 @@ export function vkToLabel(vk: number): string {
     0xbb: "+", 0xbd: "-", 0xdb: "[", 0xdd: "]", 0xba: ";", 0xdc: "\\",
     0xbc: ",", 0xbe: ".", 0xbf: "/", 0x20: "Space", 0x2d: "Insert",
     0x2e: "Delete", 0x24: "Home", 0x23: "End", 0x21: "PgUp", 0x22: "PgDn",
+    0x01: "Mouse 1", 0x02: "Mouse 2", 0x04: "Mouse 3", 0x05: "Mouse 4", 0x06: "Mouse 5",
+    0x10: "Shift", 0x11: "Ctrl", 0x12: "Alt", 0x14: "Caps Lock",
+    0xa0: "Shift esq.", 0xa1: "Shift dir.", 0xa2: "Ctrl esq.", 0xa3: "Ctrl dir.", 0xa4: "Alt esq.", 0xa5: "Alt dir.",
   };
   return map[vk] ?? `0x${vk.toString(16).toUpperCase()}`;
+}
+
+// Tecla de "segurar" (mira): aceita também modificadores, que o RegisterHotKey não usa.
+export function holdCodeToVk(code: string): number | null {
+  const mods: Record<string, number> = {
+    ShiftLeft: 0xa0, ShiftRight: 0xa1, ControlLeft: 0xa2, ControlRight: 0xa3,
+    AltLeft: 0xa4, AltRight: 0xa5, CapsLock: 0x14,
+  };
+  return mods[code] ?? codeToVk(code);
+}
+
+// MouseEvent.button → VK (0 esq., 1 meio, 2 dir., 3/4 laterais).
+export function mouseButtonToVk(button: number): number | null {
+  return ({ 0: 0x01, 1: 0x04, 2: 0x02, 3: 0x05, 4: 0x06 } as Record<number, number>)[button] ?? null;
 }

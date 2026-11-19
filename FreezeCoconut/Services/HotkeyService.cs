@@ -69,6 +69,7 @@ public sealed class HotkeyService : IDisposable
             case HotkeyAction.ToggleWeapon:       s.ShowWeapon    = !s.ShowWeapon; break;
             case HotkeyAction.ToggleDistanceFade: s.DistanceFade  = !s.DistanceFade; break;
             case HotkeyAction.CleanMode:          s.CleanMode     = !s.CleanMode; break;
+            case HotkeyAction.ToggleAim:          s.AimEnabled    = !s.AimEnabled; break;
 
             case HotkeyAction.DistanceUp:   s.VisDistMax = Clamp(s.VisDistMax + 10, s.VisDistAbsMin, s.VisDistAbsMax); break;
             case HotkeyAction.DistanceDown: s.VisDistMax = Clamp(s.VisDistMax - 10, s.VisDistAbsMin, s.VisDistAbsMax); break;

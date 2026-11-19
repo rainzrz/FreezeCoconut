@@ -57,6 +57,7 @@ Arquitetura em camadas (`Core` / `Memory` / `Game` / `State` / `Rendering` / `Se
 - <img src="https://api.iconify.design/lucide/bone.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Skeleton:** esqueleto do jogador lido dos bones (`CModelState`)
 - <img src="https://api.iconify.design/lucide/heart-pulse.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **HP + armadura:** barra de vida com gradiente e texto, barra de armadura
 - <img src="https://api.iconify.design/lucide/crosshair.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Arma ativa:** nome da arma que o inimigo carrega
+- <img src="https://api.iconify.design/lucide/locate-fixed.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Mira assistida:** FOV (fixo, dinâmico ou curva perto/longe), suavização, hitbox única ou multi, sticky, apenas visíveis, círculo de FOV
 - <img src="https://api.iconify.design/lucide/radar.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Radar 2D:** minimapa próprio no canto, rotacionado pela direção da câmera
 - <img src="https://api.iconify.design/lucide/bomb.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Bomb timer:** cronômetro da C4 plantada (site, tempo, defuse)
 - <img src="https://api.iconify.design/lucide/eye-off.svg?color=%2310B981" width="16" height="16" style="vertical-align: middle;"> **Fade por distância:** opacidade cai suavemente com a distância
@@ -101,6 +102,7 @@ Documentação modular em [`docs/`](docs/README.md), um arquivo por componente. 
 | Área | Documentos |
 |---|---|
 | Memória | [memory](docs/memory.md), [offsets](docs/offsets.md), [entity-reader](docs/entity-reader.md), [snapshots](docs/snapshots.md) |
+| Mira | [aim-assist](docs/aim-assist.md) |
 | Renderização | [overlay-window](docs/overlay-window.md), [esp-scene](docs/esp-scene.md), [utils](docs/utils.md) |
 | Estado | [settings](docs/settings.md), [hotkeys](docs/hotkeys.md), [profiles](docs/profiles.md), [services](docs/services.md) |
 | Painel | [panel-bridge](docs/panel-bridge.md), [panel-ui](docs/panel-ui.md) |

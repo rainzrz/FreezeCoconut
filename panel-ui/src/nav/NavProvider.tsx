@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { revealCard } from "../components/ui/Card";
 import { Icons } from "../components/ui/icons";
 
-export type PageId = "overview" | "esp" | "radar" | "profiles" | "hotkeys" | "theme" | "log";
+export type PageId = "overview" | "esp" | "aim" | "radar" | "profiles" | "hotkeys" | "theme" | "log";
 
 export interface PageDef {
   id: PageId;
@@ -15,6 +15,7 @@ export interface PageDef {
 export const PAGES: PageDef[] = [
   { id: "overview", label: "Visão geral", subtitle: "Resumo do overlay, do ESP e da atividade recente", icon: Icons.dashboard, section: "main" },
   { id: "esp", label: "ESP", subtitle: "Visibilidade, informações e aparência dos jogadores", icon: Icons.eye, section: "main" },
+  { id: "aim", label: "Mira", subtitle: "Mira assistida: alvo, FOV, suavização e filtros", icon: Icons.target, section: "main" },
   { id: "radar", label: "Radar 2D", subtitle: "Minimapa próprio no canto da tela", icon: Icons.radar, section: "main" },
   { id: "log", label: "Atividade", subtitle: "Eventos do overlay: offsets, conexão, jogadores", icon: Icons.terminal, section: "main" },
   { id: "profiles", label: "Perfis", subtitle: "Salve e aplique conjuntos de configurações", icon: Icons.bookmark, section: "features" },
@@ -29,6 +30,8 @@ export const CARD_PAGE: Record<string, PageId> = {
   info: "esp",
   appearance: "esp",
   radar: "radar",
+  aim: "aim",
+  aimfov: "aim",
   profiles: "profiles",
   hotkeys: "hotkeys",
   theme: "theme",

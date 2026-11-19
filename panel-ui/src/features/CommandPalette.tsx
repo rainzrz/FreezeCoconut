@@ -17,6 +17,8 @@ const CARDS: [string, string][] = [
   ["info", "Informações"],
   ["appearance", "Aparência"],
   ["radar", "Radar 2D"],
+  ["aim", "Mira assistida"],
+  ["aimfov", "FOV da mira"],
   ["profiles", "Perfis"],
   ["theme", "Tema"],
   ["hotkeys", "Hotkeys"],
@@ -37,6 +39,9 @@ const TOGGLES: [keyof Settings, string][] = [
   ["ShowBox", "Box"],
   ["ShowBombTimer", "Bomb timer"],
   ["ShowRadar", "Radar"],
+  ["AimEnabled", "Mira assistida"],
+  ["AimDrawFov", "Círculo de FOV"],
+  ["AimVisibleOnly", "Mira: apenas visíveis"],
 ];
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();

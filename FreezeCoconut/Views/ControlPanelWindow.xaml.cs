@@ -32,12 +32,6 @@ public partial class ControlPanelWindow : Window
         BtnMax.Click += (_, _) => ToggleMaximize();
         BtnMin.Click += (_, _) => WindowState = WindowState.Minimized;
         BtnClose.Click += (_, _) => Close();
-        KeyDown += (_, e) =>
-        {
-            // ESC fecha o painel, exceto quando a página está com uma camada aberta.
-            if (e.Key == Key.Escape && _bridge?.PageOverlayOpen != true) Close();
-        };
-
         Loaded += OnLoaded;
     }
 
@@ -81,7 +75,20 @@ public partial class ControlPanelWindow : Window
         _bridge = new PanelBridge(Web, _settings, _profiles);
 
         // Modo dev (dev.bat): carrega o servidor do Vite com HMR em vez do WebUI buildado.
-        if (TryGetDevServerUrl(out var devUrl))
+        bool dev = TryGetDevServerUrl(out var devUrl);
+        string origin = dev ? devUrl.GetLeftPart(UriPartial.Authority) : "https://app.local";
+
+        // O painel nunca sai da própria origem. Sem isto, o botão Voltar do mouse (Mouse 4,
+        // tecla padrão da mira) levava o WebView2 ao about:blank inicial: tela preta.
+        Web.CoreWebView2.Settings.IsSwipeNavigationEnabled = false;
+        Web.CoreWebView2.NavigationStarting += (_, args) =>
+        {
+            if (!Uri.TryCreate(args.Uri, UriKind.Absolute, out var target)
+                || !string.Equals(target.GetLeftPart(UriPartial.Authority), origin, StringComparison.OrdinalIgnoreCase))
+                args.Cancel = true;
+        };
+
+        if (dev)
         {
             Web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true; // "Inspecionar"
             Web.CoreWebView2.Settings.AreDevToolsEnabled = true;            // F12

@@ -37,6 +37,12 @@ public sealed class OverlayWindow : Form
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(IntPtr hWnd, int id, uint fsModifiers, uint vk);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
     [DllImport("user32.dll")] private static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint crKey, byte bAlpha, uint dwFlags);
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
+    [StructLayout(LayoutKind.Sequential)] private struct RECT { public int Left, Top, Right, Bottom; }
+    private static readonly IntPtr HWND_TOPMOST = new(-1);
+    private const uint SWP_NOACTIVATE = 0x0010, SWP_NOOWNERZORDER = 0x0200;
 
     // ── Direct2D ──
     private D2DFactory _d2dFactory = null!;
@@ -47,8 +53,11 @@ public sealed class OverlayWindow : Form
     public bool OverlayVisible { get; private set; } = true;
     public bool IsReady { get; private set; }
 
-    public int ScreenW => ClientSize.Width;
-    public int ScreenH => ClientSize.Height;
+    // Tamanho do render target em pixels físicos. Só a thread de render altera (SyncBounds).
+    private volatile int _w, _h;
+    private IntPtr _hwnd;
+    public int ScreenW => _w;
+    public int ScreenH => _h;
     public RawVector2 ScreenCenter => new(ScreenW / 2f, ScreenH / 2f);
 
     internal WindowRenderTarget RenderTarget => _renderTarget;
@@ -84,6 +93,8 @@ public sealed class OverlayWindow : Form
         StartPosition = FormStartPosition.Manual;
         Location = new System.Drawing.Point(0, 0);
         ClientSize = new System.Drawing.Size(screenWidth, screenHeight);
+        _w = screenWidth;
+        _h = screenHeight;
         BackColor = System.Drawing.Color.Black;
         TransparencyKey = System.Drawing.Color.Black;
     }
@@ -101,6 +112,9 @@ public sealed class OverlayWindow : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        _hwnd = Handle;
+        _w = ClientSize.Width;
+        _h = ClientSize.Height;
 
         int style = GetWindowLong(Handle, GWL_EXSTYLE);
         SetWindowLong(Handle, GWL_EXSTYLE,
@@ -140,20 +154,30 @@ public sealed class OverlayWindow : Form
         IsReady = true;
     }
 
-    // ── Sincronização de tamanho/posição (chamada do thread de leitura) ──
-    public void SyncSize(int newW, int newH)
+    // ── Sincronização com a área cliente do CS2 (chamada pela thread de render) ──
+    /// <summary>
+    /// Põe a janela exatamente sobre o retângulo (pixels físicos de tela) e ajusta o render
+    /// target. Retorna true se algo mudou. Roda na thread de render, entre frames, então o
+    /// Resize não concorre com BeginDraw/EndDraw.
+    /// </summary>
+    public bool SyncBounds(int x, int y, int w, int h, out string before)
     {
-        if (newW == ScreenW && newH == ScreenH) return;
-        if (InvokeRequired) { try { Invoke(new Action(() => SyncSize(newW, newH))); } catch { } return; }
-        ClientSize = new System.Drawing.Size(newW, newH);
-        _renderTarget?.Resize(new Size2(newW, newH));
-    }
+        before = "";
+        if (_hwnd == IntPtr.Zero || w <= 0 || h <= 0) return false;
+        if (!GetWindowRect(_hwnd, out var r)) return false;
+        bool sizeChanged = w != _w || h != _h;
+        bool moved = r.Left != x || r.Top != y || r.Right - r.Left != w || r.Bottom - r.Top != h;
+        if (!moved && !sizeChanged) return false;
 
-    public void SyncPosition(System.Drawing.Point pt)
-    {
-        if (Location == pt) return;
-        if (InvokeRequired) { try { Invoke(new Action(() => SyncPosition(pt))); } catch { } return; }
-        Location = pt;
+        before = $"({r.Left},{r.Top}) {r.Right - r.Left}x{r.Bottom - r.Top}, RT {_w}x{_h}";
+        if (moved) SetWindowPos(_hwnd, HWND_TOPMOST, x, y, w, h, SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+        if (sizeChanged)
+        {
+            _renderTarget?.Resize(new Size2(w, h));
+            _w = w;
+            _h = h;
+        }
+        return true;
     }
 
     // ── Frame control ──

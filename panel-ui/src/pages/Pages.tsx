@@ -1,6 +1,7 @@
 import { Card, CardBody, CardHeader, setAllCards } from "../components/ui/Card";
 import { Icons } from "../components/ui/icons";
 import { Tabs } from "../components/ui/Tabs";
+import { AimAssist, AimFovCard } from "../features/AimAssist";
 import { Appearance } from "../features/Appearance";
 import { Hotkeys } from "../features/Hotkeys";
 import { Info } from "../features/Info";
@@ -39,6 +40,39 @@ export function EspPage({ bridge }: { bridge: Bridge }) {
           <Appearance bridge={bridge} />
         </div>
         <PlayerPreview bridge={bridge} />
+      </div>
+    </>
+  );
+}
+
+export function AimPage({ bridge }: { bridge: Bridge }) {
+  const s = bridge.settings;
+  return (
+    <>
+      <Header id="aim" />
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <AimAssist bridge={bridge} />
+        <div className="grid gap-4">
+          <AimFovCard bridge={bridge} />
+          <Card>
+            <CardHeader icon={Icons.help} title="Como funciona" subtitle="AimAssistService no overlay" />
+            <CardBody className="space-y-2.5 px-5 pb-5 text-[13px] leading-relaxed text-txt-mid">
+              <p>
+                Só age enquanto você segura a tecla de ativação com a janela do CS2 em foco. Escolhe o inimigo vivo mais perto da mira dentro do FOV e
+                move o mouse em passos suaves (movimento relativo, como um mouse real).
+              </p>
+              <p>
+                <b className="text-txt-hi">Sensibilidade</b> precisa ser igual à do jogo (<code className="font-mono">sensitivity</code> no console); com{" "}
+                {s.AimSensitivity.toFixed(2)} cada count gira {(s.AimSensitivity * 0.022).toFixed(4)}°. Conta com <code className="font-mono">m_yaw</code>/
+                <code className="font-mono">m_pitch</code> no padrão 0,022.
+              </p>
+              <p>
+                <b className="text-txt-hi">Apenas visíveis</b> usa a máscara de "spotted" do jogo; sem esses offsets no dump, nenhum alvo passa no filtro.
+                Não compensa recoil.
+              </p>
+            </CardBody>
+          </Card>
+        </div>
       </div>
     </>
   );
