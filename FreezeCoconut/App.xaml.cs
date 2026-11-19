@@ -80,8 +80,9 @@ public partial class App : Application
         // ── Overlay (janela WinForms Direct2D) + cena + host ──
         _overlay = new OverlayWindow(sw, sh);
         _overlay.CloseRequested += () => Dispatcher.Invoke(Shutdown);
-        var scene = new EspScene();
-        _host = new OverlayHost(_overlay, scene, _polling, settings);
+        var aim = new AimAssistService(settings) { Log = Log };
+        var scene = new EspScene { Aim = aim };
+        _host = new OverlayHost(_overlay, scene, _polling, settings, aim) { Log = Log };
 
         // ── Hotkeys customizáveis ──
         _hotkeys = new HotkeyService(_overlay, settings);

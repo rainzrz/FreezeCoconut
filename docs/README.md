@@ -50,6 +50,7 @@ Se é a primeira vez, leia nesta ordem:
 | Documento | Assunto |
 |---|---|
 | [overlay-window.md](overlay-window.md) | `OverlayWindow`, janela transparente, Direct2D, hotkeys nativas |
+| [aim-assist.md](aim-assist.md) | `AimAssistService`, `AimMath`: alvo, FOV, suavização, visibilidade, o que falta medir |
 | [esp-scene.md](esp-scene.md) | `EspScene`, HP, armadura, arma, skeleton, box, radar, bomb timer, fade |
 | [utils.md](utils.md) | `MathUtil` (WorldToScreen), `D2DResources`, `CrashLog` |
 

@@ -63,6 +63,7 @@ public sealed class GamePollingService
             _reader.LocalTeam,
             IsAttached: true,
             Bomb: bomb,
-            CurTime: curTime);
+            CurTime: curTime,
+            LocalIndex: _reader.LocalIndex);
     }
 }

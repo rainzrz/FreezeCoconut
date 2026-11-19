@@ -34,6 +34,20 @@ export interface Settings {
   ShowBox: boolean;
   BoxStyle: number;
   BoxColorIndex: number;
+  AimEnabled: boolean;
+  AimKey: number;
+  AimHitbox: number;
+  AimHitboxMask: number;
+  AimFov: number;
+  AimSmooth: number;
+  AimDynamicFov: boolean;
+  AimFovCurve: boolean;
+  AimFovNear: number;
+  AimFovFar: number;
+  AimDrawFov: boolean;
+  AimSticky: boolean;
+  AimVisibleOnly: boolean;
+  AimSensitivity: number;
   hotkeys: HotkeyBinding[];
 }
 
@@ -41,6 +55,7 @@ export interface Meta {
   markerNames: string[];
   boxStyleNames: string[];
   hotkeyActions: string[];
+  aimHitboxNames: string[];
   colorPresets: { name: string; r: number; g: number; b: number }[];
   limits: {
     DotRadiusMin: number; DotRadiusMax: number;
@@ -48,6 +63,9 @@ export interface Meta {
     VisDistAbsMin: number; VisDistAbsMax: number;
     RadarSizeMin: number; RadarSizeMax: number;
     RadarScaleMin: number; RadarScaleMax: number;
+    AimFovMin: number; AimFovMax: number;
+    AimSmoothMin: number; AimSmoothMax: number;
+    AimSensMin: number; AimSensMax: number;
   };
 }
 
@@ -60,6 +78,9 @@ const DEFAULT_SETTINGS: Settings = {
   EnemyColorIndex: 0, AllyColorIndex: 1, SkeletonColorIndex: 0,
   AccentColor: "#FF5A1F",
   ShowBox: false, BoxStyle: 0, BoxColorIndex: 2,
+  AimEnabled: false, AimKey: 0x05, AimHitbox: 0, AimHitboxMask: 1 | 4,
+  AimFov: 2.2, AimSmooth: 0.075, AimDynamicFov: false, AimFovCurve: false, AimFovNear: 6, AimFovFar: 1.5,
+  AimDrawFov: true, AimSticky: true, AimVisibleOnly: true, AimSensitivity: 1,
   hotkeys: [],
 };
 
@@ -71,8 +92,9 @@ const DEFAULT_META: Meta = {
     "Toggle box", "Toggle radar", "Toggle nome", "Toggle arma",
     "Toggle fade", "Modo limpo",
     "Distância +", "Distância −", "Tamanho +", "Tamanho −",
-    "Opacidade +", "Opacidade −", "Próximo perfil",
+    "Opacidade +", "Opacidade −", "Próximo perfil", "Toggle mira",
   ],
+  aimHitboxNames: ["Cabeça (headshot)", "Pescoço", "Peito", "Estômago", "Pélvis", "Multi-hitbox"],
   colorPresets: [
     { name: "Vermelho", r: 1, g: 0.3, b: 0.3 },
     { name: "Verde", r: 0.3, g: 1, b: 0.4 },
@@ -87,6 +109,7 @@ const DEFAULT_META: Meta = {
     DotRadiusMin: 2, DotRadiusMax: 20, OpacityMin: 0.2, OpacityMax: 1,
     VisDistAbsMin: 0, VisDistAbsMax: 150,
     RadarSizeMin: 140, RadarSizeMax: 360, RadarScaleMin: 5, RadarScaleMax: 30,
+    AimFovMin: 0.2, AimFovMax: 20, AimSmoothMin: 0, AimSmoothMax: 0.5, AimSensMin: 0.1, AimSensMax: 10,
   },
 };
 
@@ -122,7 +145,7 @@ export function useBridge() {
       if (!m || !m.type) return;
       if (m.type === "state") {
         setSettings({ ...DEFAULT_SETTINGS, ...m.payload });
-        if (m.meta) setMeta(m.meta);
+        if (m.meta) setMeta({ ...DEFAULT_META, ...m.meta, limits: { ...DEFAULT_META.limits, ...m.meta.limits } });
         setReady(true);
       } else if (m.type === "patch") {
         setSettings((cur) => ({ ...cur, [m.key]: m.value }));

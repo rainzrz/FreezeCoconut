@@ -11,7 +11,7 @@ import { Topbar } from "./layout/Topbar";
 import { AppFooter } from "./layout/AppFooter";
 import { NavProvider, PAGES, useNav, type PageId } from "./nav/NavProvider";
 import { Overview } from "./pages/Overview";
-import { EspPage, HotkeysPage, LogPage, ProfilesPage, RadarPage, ThemePage } from "./pages/Pages";
+import { AimPage, EspPage, HotkeysPage, LogPage, ProfilesPage, RadarPage, ThemePage } from "./pages/Pages";
 import { ShortcutsModal } from "./pages/parts";
 
 export function App() {
@@ -69,13 +69,32 @@ function Shell({ bridge }: { bridge: Bridge }) {
         e.preventDefault();
         setPaletteOpen(false);
         setLogOpen((o) => !o);
-      } else if (/^[1-7]$/.test(k)) {
+      } else if (/^[1-8]$/.test(k)) {
         e.preventDefault();
         go(PAGES[Number(k) - 1].id);
       }
     };
+    // Botões laterais do mouse: no WebView2 eles disparam o voltar/avançar do navegador,
+    // que sairia do painel (tela preta). Viram navegação entre as páginas do painel.
+    const onMouseUp = (e: MouseEvent) => {
+      if (e.button !== 3 && e.button !== 4) return;
+      e.preventDefault();
+      if (e.button === 3) back();
+      else forward();
+    };
+    const blockSide = (e: MouseEvent) => {
+      if (e.button === 3 || e.button === 4) e.preventDefault();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("mousedown", blockSide);
+    window.addEventListener("auxclick", blockSide);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("mousedown", blockSide);
+      window.removeEventListener("auxclick", blockSide);
+    };
   }, [go, back, forward]);
 
   return (
@@ -121,6 +140,8 @@ function Page({ id, bridge }: { id: PageId; bridge: Bridge }) {
   switch (id) {
     case "esp":
       return <EspPage bridge={bridge} />;
+    case "aim":
+      return <AimPage bridge={bridge} />;
     case "radar":
       return <RadarPage bridge={bridge} />;
     case "profiles":

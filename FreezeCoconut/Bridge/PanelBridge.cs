@@ -39,6 +39,7 @@ public sealed class PanelBridge
         "Tamanho +", "Tamanho −",
         "Opacidade +", "Opacidade −",
         "Próximo perfil",
+        "Toggle mira",
     };
 
     public PanelBridge(WebView2 web, OverlaySettings settings, ProfileStore profiles)
@@ -149,11 +150,33 @@ public sealed class PanelBridge
                 case "RadarSize":          _settings.RadarSize          = value.GetInt32(); break;
                 case "RadarScale":         _settings.RadarScale         = (float)value.GetDouble(); break;
                 case "ShowBombTimer":      _settings.ShowBombTimer      = value.GetBoolean(); break;
+                case "AimEnabled":     _settings.AimEnabled     = value.GetBoolean(); break;
+                case "AimKey":         _settings.AimKey         = Math.Clamp(value.GetInt32(), 1, 0xFE); break;
+                case "AimHitbox":      _settings.AimHitbox      = (AimHitbox)Math.Clamp(value.GetInt32(), 0, (int)AimHitbox.Multi); break;
+                case "AimHitboxMask":  _settings.AimHitboxMask  = value.GetInt32(); break;
+                case "AimFov":         _settings.AimFov         = ClampF(value, _settings.AimFovMin, _settings.AimFovMax); break;
+                case "AimSmooth":      _settings.AimSmooth      = ClampF(value, _settings.AimSmoothMin, _settings.AimSmoothMax); break;
+                case "AimDynamicFov":  _settings.AimDynamicFov  = value.GetBoolean(); break;
+                case "AimFovCurve":    _settings.AimFovCurve    = value.GetBoolean(); break;
+                case "AimFovNear":     _settings.AimFovNear     = ClampF(value, _settings.AimFovMin, _settings.AimFovMax); break;
+                case "AimFovFar":      _settings.AimFovFar      = ClampF(value, _settings.AimFovMin, _settings.AimFovMax); break;
+                case "AimDrawFov":     _settings.AimDrawFov     = value.GetBoolean(); break;
+                case "AimSticky":      _settings.AimSticky      = value.GetBoolean(); break;
+                case "AimVisibleOnly": _settings.AimVisibleOnly = value.GetBoolean(); break;
+                case "AimSensitivity": _settings.AimSensitivity = ClampF(value, _settings.AimSensMin, _settings.AimSensMax); break;
                 // chaves desconhecidas são ignoradas (allowlist)
             }
         }
         catch { }
         finally { _applyingFromJs = false; }
+    }
+
+    // Valor numérico vindo do JS: rejeita não finitos e prende na faixa da UI.
+    private static float ClampF(JsonElement v, float lo, float hi)
+    {
+        float f = (float)v.GetDouble();
+        if (!float.IsFinite(f)) throw new FormatException();
+        return Math.Clamp(f, lo, hi);
     }
 
     // ── C# → JS ──
@@ -194,6 +217,20 @@ public sealed class PanelBridge
         "RadarSize"          => _settings.RadarSize,
         "RadarScale"         => _settings.RadarScale,
         "ShowBombTimer"      => _settings.ShowBombTimer,
+        "AimEnabled"         => _settings.AimEnabled,
+        "AimKey"             => _settings.AimKey,
+        "AimHitbox"          => (int)_settings.AimHitbox,
+        "AimHitboxMask"      => _settings.AimHitboxMask,
+        "AimFov"             => _settings.AimFov,
+        "AimSmooth"          => _settings.AimSmooth,
+        "AimDynamicFov"      => _settings.AimDynamicFov,
+        "AimFovCurve"        => _settings.AimFovCurve,
+        "AimFovNear"         => _settings.AimFovNear,
+        "AimFovFar"          => _settings.AimFovFar,
+        "AimDrawFov"         => _settings.AimDrawFov,
+        "AimSticky"          => _settings.AimSticky,
+        "AimVisibleOnly"     => _settings.AimVisibleOnly,
+        "AimSensitivity"     => _settings.AimSensitivity,
         _ => null
     };
 
@@ -218,6 +255,10 @@ public sealed class PanelBridge
             _settings.EnemyColorIndex, _settings.AllyColorIndex, _settings.SkeletonColorIndex,
             _settings.AccentColor,
             _settings.ShowBox, BoxStyle = (int)_settings.BoxStyle, _settings.BoxColorIndex,
+            _settings.AimEnabled, _settings.AimKey, AimHitbox = (int)_settings.AimHitbox, _settings.AimHitboxMask,
+            _settings.AimFov, _settings.AimSmooth, _settings.AimDynamicFov, _settings.AimFovCurve,
+            _settings.AimFovNear, _settings.AimFovFar, _settings.AimDrawFov, _settings.AimSticky,
+            _settings.AimVisibleOnly, _settings.AimSensitivity,
             hotkeys
         };
 
@@ -227,6 +268,7 @@ public sealed class PanelBridge
             markerNames = new[] { "Círculo", "Cruz", "Losango", "Quadrado" },
             boxStyleNames = new[] { "Contorno", "Preenchido", "Cantos" },
             hotkeyActions = HotkeyActionNames,
+            aimHitboxNames = new[] { "Cabeça (headshot)", "Pescoço", "Peito", "Estômago", "Pélvis", "Multi-hitbox" },
             colorPresets,
             limits = new
             {
@@ -234,7 +276,10 @@ public sealed class PanelBridge
                 _settings.OpacityMin, _settings.OpacityMax,
                 _settings.VisDistAbsMin, _settings.VisDistAbsMax,
                 _settings.RadarSizeMin, _settings.RadarSizeMax,
-                _settings.RadarScaleMin, _settings.RadarScaleMax
+                _settings.RadarScaleMin, _settings.RadarScaleMax,
+                _settings.AimFovMin, _settings.AimFovMax,
+                _settings.AimSmoothMin, _settings.AimSmoothMax,
+                _settings.AimSensMin, _settings.AimSensMax
             }
         };
 

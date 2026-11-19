@@ -283,7 +283,7 @@ export function ShortcutsModal({ open, onClose, bridge }: { open: boolean; onClo
     ["F6", "Fecha overlay e app"],
     ["Ctrl K", "Paleta de comandos"],
     ["Ctrl L", "Atividade (log)"],
-    ["Ctrl 1–7", "Ir para as páginas da barra lateral"],
+    ["Ctrl 1–8", "Ir para as páginas da barra lateral"],
     ["Alt ← / Alt →", "Voltar / avançar página"],
     ["ESC", "Fecha a camada aberta; sem camada, fecha o painel"],
   ];

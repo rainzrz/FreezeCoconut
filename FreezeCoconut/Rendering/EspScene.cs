@@ -14,9 +14,15 @@ namespace FreezeCoconut.Rendering;
 /// </summary>
 public sealed class EspScene : IOverlayScene
 {
+    /// <summary>Mira assistida (para o círculo de FOV); null = sem mira.</summary>
+    public FreezeCoconut.Services.AimAssistService? Aim { get; init; }
+
     public void Draw(OverlayWindow overlay, GameSnapshot snapshot, OverlaySettings settings)
     {
         if (!settings.ShowOverlay || settings.CleanMode) return;
+
+        if (settings.AimEnabled && settings.AimDrawFov && snapshot.IsAttached)
+            DrawFovCircle(overlay, snapshot, Aim?.DisplayFov ?? settings.AimFov, Aim?.TargetIndex >= 0);
 
         var local = snapshot.LocalPlayerPos;
 
@@ -56,6 +62,17 @@ public sealed class EspScene : IOverlayScene
         // CurTime 0 = leitura inválida; sem ele o tempo restante sairia falso.
         if (settings.ShowBombTimer && snapshot.Bomb != null && snapshot.CurTime > 0f)
             DrawBombTimer(overlay, snapshot.Bomb, snapshot.CurTime, settings);
+    }
+
+    private static void DrawFovCircle(OverlayWindow overlay, GameSnapshot snapshot, float fovDeg, bool locked)
+    {
+        if (!AimMath.FovRadiusPx(snapshot.ViewMatrix, fovDeg, overlay.ScreenW, overlay.ScreenH, out float r)) return;
+        if (r < 2f || r > overlay.ScreenW) return;
+        var c = overlay.ScreenCenter;
+        var e = new Ellipse(c, r, r);
+        var color = locked ? new RawColor4(1f, 0.35f, 0.12f, 0.75f) : new RawColor4(1f, 1f, 1f, 0.45f);
+        overlay.RenderTarget.DrawEllipse(e, overlay.Resources.Brush(new RawColor4(0f, 0f, 0f, 0.35f)), 2.5f);
+        overlay.RenderTarget.DrawEllipse(e, overlay.Resources.Brush(color), 1.2f);
     }
 
     private static RawColor4 Fade(RawColor4 c, float f)

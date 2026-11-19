@@ -22,13 +22,18 @@ public sealed class OverlayHost
     private readonly IOverlayScene _scene;
     private readonly GamePollingService _polling;
     private readonly OverlaySettings _settings;
+    private readonly AimAssistService? _aim;
+
+    /// <summary>Log do alinhamento com a janela do jogo.</summary>
+    public Action<string>? Log;
 
     private Thread? _thread;
     private volatile bool _running;
 
     public OverlayHost(OverlayWindow overlay, IOverlayScene scene,
-        GamePollingService polling, OverlaySettings settings)
+        GamePollingService polling, OverlaySettings settings, AimAssistService? aim = null)
     {
+        _aim = aim;
         _overlay = overlay;
         _scene = scene;
         _polling = polling;
@@ -59,11 +64,12 @@ public sealed class OverlayHost
         {
             try
             {
-                // Re-sincroniza tamanho/posição da janela do CS2 a cada ~2s
-                if (syncCounter++ % 250 == 0)
+                // Re-alinha com a área cliente do CS2 a cada ~0,5 s
+                if (syncCounter++ % 50 == 0)
                     SyncToGameWindow();
 
                 var snapshot = _polling.Poll();
+                _aim?.Update(snapshot);
 
                 _overlay.BeginFrame();
                 _scene.Draw(_overlay, snapshot, _settings);
@@ -83,14 +89,18 @@ public sealed class OverlayHost
     {
         IntPtr hw = FindWindow(null, "Counter-Strike 2");
         if (hw == IntPtr.Zero) return;
+        if (!GetClientRect(hw, out var r)) return;
 
-        if (GetClientRect(hw, out var r) && r.Width > 0 && r.Height > 0)
-            _overlay.SyncSize(r.Width, r.Height);
+        // GetClientRect preenche um RECT {left, top, right, bottom}; left/top são sempre 0,
+        // então right/bottom (lidos em Width/Height) são a largura e a altura.
+        int w = r.Width, h = r.Height;
+        if (w <= 0 || h <= 0) return;
 
         var pt = new System.Drawing.Point(0, 0);
-        ClientToScreen(hw, ref pt);
-        // Ignora posição de janela minimizada (~ -32000)
-        if (pt.X > -30000 && pt.Y > -30000)
-            _overlay.SyncPosition(pt);
+        if (!ClientToScreen(hw, ref pt)) return;
+        if (pt.X <= -30000 || pt.Y <= -30000) return; // minimizado
+
+        if (_overlay.SyncBounds(pt.X, pt.Y, w, h, out string before))
+            Log?.Invoke($"Overlay alinhado ao CS2: area cliente ({pt.X},{pt.Y}) {w}x{h}; antes {before}");
     }
 }

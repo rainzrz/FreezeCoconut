@@ -46,6 +46,8 @@ public sealed class EntityReader
     }
 
     public int LocalTeam { get; private set; }
+    /// <summary>Índice do controller local na entity list; -1 se não achado nesta frame.</summary>
+    public int LocalIndex { get; private set; } = -1;
     public Vector3 LocalPlayerPos { get; private set; }
 
     private static IntPtr GetEntityByIndex(IDataProvider prov, IntPtr entityList, int index)
@@ -95,6 +97,7 @@ public sealed class EntityReader
         if (logOnce)
             LogCallback?.Invoke($"entityList: 0x{entityList:X}, localCtrl: 0x{myCtrl:X}, LocalTeam={LocalTeam}");
 
+        LocalIndex = -1;
         int cNullCtrl = 0, cTeam = 0, cPawnH = 0, cNullPawn = 0, cSceneNode = 0, cPos = 0, cDead = 0, cOk = 0, cBones = 0;
 
         for (int i = 1; i < SCAN_LIMIT; i++)
@@ -150,7 +153,20 @@ public sealed class EntityReader
                 var head = new Vector3(pos.X, pos.Y, pos.Z + HEAD_OFFSET_Z);
                 var bones = ReadBones(prov, sceneNode);
                 if (bones != null) cBones++;
-                players.Add(new PlayerSnapshot(name, pos, head, pawnHp, armor, weapon, team, alive, bones));
+
+                bool isLocal = controller == myCtrl;
+                if (isLocal) LocalIndex = i;
+
+                ulong spotted = 0;
+                bool spottedValid = false;
+                if (OffsetUpdater.m_entitySpottedState >= 0 && OffsetUpdater.m_bSpottedByMask >= 0)
+                {
+                    long maskAddr = pa + OffsetUpdater.m_entitySpottedState + OffsetUpdater.m_bSpottedByMask;
+                    spottedValid = prov.TryReadUInt64((IntPtr)maskAddr, out spotted);
+                }
+
+                players.Add(new PlayerSnapshot(name, pos, head, pawnHp, armor, weapon, team, alive, bones,
+                    i, isLocal, spotted, spottedValid));
                 cOk++;
             }
             catch { }

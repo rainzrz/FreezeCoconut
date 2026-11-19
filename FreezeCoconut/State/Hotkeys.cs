@@ -26,6 +26,7 @@ public enum HotkeyAction
     OpacityUp,
     OpacityDown,
     NextProfile,        // cicla perfis salvos
+    ToggleAim,          // liga/desliga a mira assistida
 }
 
 /// <summary>
